@@ -1,7 +1,7 @@
 <p align="center"><img src="src-tauri/icons/128x128.png" width="88" alt=""></p>
 <h1 align="center">SciePad</h1>
 <p align="center">A free, private editor for scientific and technical writing.</p>
-<p align="center"><b><a href="https://sciepad.com">See how it works</a></b> &nbsp;·&nbsp; <b><a href="https://sciepad.com/app/">Open it in your browser</a></b> &nbsp;·&nbsp; <b><a href="https://github.com/vijayanandraj/sciepad/releases/latest">Download for Windows</a></b></p>
+<p align="center"><b><a href="https://sciepad.com">See how it works</a></b> &nbsp;·&nbsp; <b><a href="https://sciepad.com/app/">Open it in your browser</a></b> &nbsp;·&nbsp; <b><a href="https://apps.microsoft.com/detail/9NZQQJSMVFZW">Get it from Microsoft Store</a></b></p>
 
 ![SciePad showing a finished page with a formula, the structure of aspirin and a table, and a panel of things to insert beside it](docs/images/editor.png)
 
@@ -159,9 +159,13 @@ Flowchart, sequence, state, class, and entity relationship diagrams can be edite
 
 ## Windows app
 
-**[Download the latest installer](https://github.com/vijayanandraj/sciepad/releases/latest)** for 64-bit Windows. It installs for the current user and opens `.md` and `.markdown` files. If you have Offline Markdown Editor, the installer replaces it and keeps your documents.
+**[Get SciePad from the Microsoft Store](https://apps.microsoft.com/detail/9NZQQJSMVFZW)**, for 64-bit Windows 10 and 11. It opens `.md` and `.markdown` files, and the Store keeps it up to date. The first time it starts, it copies the documents of a SciePad you installed from GitHub; after that the two are separate. Uninstalling the Store version removes the documents kept in it, so save a file of anything that matters.
 
-It is not code-signed, so Windows SmartScreen may warn the first time it runs; the release notes include a SHA-256 checksum for checking the download. The app can only read and write files you pick in a dialog or open from Explorer. Documents in the app are separate from those in your browser.
+There is also an [installer on GitHub](https://github.com/vijayanandraj/sciepad/releases/latest). It installs for the current user. If you have Offline Markdown Editor, it replaces that and keeps your documents.
+
+The installer is not code-signed, so Windows SmartScreen may warn the first time it runs; the release notes include a SHA-256 checksum for checking the download.
+
+The app can only read and write files you pick in a dialog or open from Explorer. Documents in the app are separate from those in your browser.
 
 ## Privacy
 
