@@ -195,7 +195,7 @@ Then open `index.html`. There is no framework or bundler: the page is `index.htm
 | `assets/templates.js` | The welcome page, document templates, and starter diagrams |
 | `assets/docx-export.js` | Word export |
 | `src-tauri/` | The Windows app |
-| `site/` | The landing page, its videos, and the sample documents it opens |
+| `site/` | The landing page, a page about each main use, the videos, and the sample documents. The build lists every page in `sitemap.xml` |
 
 ```bash
 npm test                                             # all of the above, except the screens

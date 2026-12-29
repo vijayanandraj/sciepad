@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SciePad: for writing that needs more than words</title>
+  <title>SciePad: free editor for equations, chemistry, and diagrams</title>
   <script>
     // The editor used to be at the top of the site. Older share links still arrive here.
     if (/^#(view=|receive$)/.test(location.hash)) location.replace('app/' + location.hash);
     document.documentElement.classList.add('js');
   </script>
-  <meta name="description" content="Question papers, class notes, lab reports, and design documents, with formulas, molecules, tables, and diagrams added by clicking. Free, private, and works offline.">
+  <meta name="description" content="Write question papers, notes, lab reports, and design documents, with equations, molecules, tables, and diagrams added by clicking. Free, private, and offline.">
   <link rel="canonical" href="https://sciepad.com/">
   <link rel="icon" href="app/assets/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
@@ -17,9 +17,30 @@
   <meta property="og:title" content="SciePad: for writing that needs more than words">
   <meta property="og:description" content="Question papers, class notes, lab reports, and design documents, with formulas, molecules, tables, and diagrams added by clicking. Free, private, and works offline.">
   <meta property="og:image" content="https://sciepad.com/media/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="SciePad">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="app/vendor/katex/fonts/KaTeX_Main-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": "https://sciepad.com/#site", "name": "SciePad", "url": "https://sciepad.com/" },
+      {
+        "@type": "SoftwareApplication", "@id": "https://sciepad.com/#app", "name": "SciePad", "url": "https://sciepad.com/",
+        "description": "A free, private editor for writing that needs formulas, molecules, tables, and diagrams.",
+        "applicationCategory": "EducationalApplication", "operatingSystem": "Windows 10, Windows 11, or any modern web browser",
+        "image": "https://sciepad.com/media/social.jpg", "downloadUrl": "https://apps.microsoft.com/detail/9NZQQJSMVFZW",
+        "license": "https://github.com/vijayanandraj/sciepad/blob/main/LICENSE", "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": ["Equation editor", "Chemical structure editor", "Exam papers with marks and working space", "Visual Mermaid diagram editor", "Tables pasted from Excel", "Word export with editable equations", "PDF export", "Works offline"],
+        "sameAs": ["https://github.com/vijayanandraj/sciepad", "https://apps.microsoft.com/detail/9NZQQJSMVFZW"]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the page</a>
@@ -120,6 +141,7 @@
           <li><a href="media/share.mp4" data-video="share"><img src="media/share.jpg" width="320" height="180" alt="" loading="lazy"><b>Save and share</b><span>Word, PDF, links, and files</span></a></li>
         </ul>
       </div>
+      <p class="lead">There is more to read about <a href="exam-paper-maker/">making exam papers</a>, <a href="chemical-structure-editor/">drawing chemical structures</a>, and <a href="mermaid-editor/">editing Mermaid diagrams</a>.</p>
     </section>
 
     <section id="privacy" class="yours">
@@ -173,7 +195,7 @@
 
   <footer>
     <p><b>SciePad</b> is free to use. If it helps you, <a href="https://github.com/vijayanandraj/sciepad">star it on GitHub</a> so others can find it.</p>
-    <nav aria-label="More"><a href="app/">Open the editor</a><a href="privacy/">Privacy policy</a><a href="https://github.com/vijayanandraj/sciepad/releases">All downloads</a><a href="https://github.com/vijayanandraj/sciepad/issues">Report a problem</a><a href="https://github.com/vijayanandraj/sciepad/blob/main/LICENSE">MIT license</a></nav>
+    <nav aria-label="More"><a href="app/">Open the editor</a><a href="exam-paper-maker/">Exam paper maker</a><a href="chemical-structure-editor/">Chemical structure editor</a><a href="mermaid-editor/">Mermaid editor</a><a href="privacy/">Privacy policy</a><a href="https://github.com/vijayanandraj/sciepad/releases">All downloads</a><a href="https://github.com/vijayanandraj/sciepad/issues">Report a problem</a><a href="https://github.com/vijayanandraj/sciepad/blob/main/LICENSE">MIT license</a></nav>
   </footer>
   <script src="site.js"></script>
 </body>

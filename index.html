@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SciePad</title>
+  <title>SciePad editor: equations, chemistry, tables, and diagrams</title>
   <meta name="description" content="SciePad is a free, private editor for scientific and technical writing: formulas, physics, chemistry, tables, diagrams, and exam papers, with PDF and Word export.">
+  <link rel="canonical" href="https://sciepad.com/app/">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <script src="./vendor/marked.umd.js"></script>
   <script src="./vendor/purify.min.js"></script>
@@ -460,7 +461,7 @@
     const isUnsaved = (link, text) => !!link && text !== link.saved;
     const makeLink = (source, text) => ({ ...source, eol:text.includes('\r\n') ? '\r\n' : '\n', saved:fromDisk(text) });
     function documentText(id) { try { return id === currentId ? editor.value : localStorage.getItem(DOC_PREFIX + id) ?? ''; } catch (_) { return ''; } }
-    function updateTitle() { desktop?.setTitle(`${isUnsaved(fileLinks.get(currentId), editor.value) ? '● ' : ''}${docName.value.trim() || 'Untitled'} — ${originalTitle}`); }
+    function updateTitle() { desktop?.setTitle(`${isUnsaved(fileLinks.get(currentId), editor.value) ? '● ' : ''}${docName.value.trim() || 'Untitled'} — SciePad`); }
     function rememberPath(path) { const doc = currentEntry(); if (doc && path) { doc.path = path; try { writeLibrary(); } catch (_) {} } }
     /* The Windows app remembers which file a document came from, so Ctrl+S keeps working after a restart. */
     async function relinkFile(doc) {
@@ -606,6 +607,8 @@
       if (on) { closeMenus(); if (desktop) desktop.setFullscreen(true); else document.documentElement.requestFullscreen?.().catch(() => {}); preview.focus(); }
       else { if (desktop) desktop.setFullscreen(false); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); syncPreviewScroll(); }
     }
+    // Browsers suggest the page's title as the name of a PDF, so it is the document's name while printing.
+    { let title; addEventListener('beforeprint', () => { title = document.title; document.title = docName.value.trim() || 'SciePad'; }); addEventListener('afterprint', () => { document.title = title; }); }
     function exportPdf() { setSaveStatus('Choose “Save as PDF” in the print dialog'); window.print(); }
     function downloadBlob(blob, filename) { const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = filename; link.click(); URL.revokeObjectURL(link.href); }
     /* Resolves to false when the user cancels the Windows save dialog. */
