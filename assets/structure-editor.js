@@ -34,7 +34,7 @@
     el.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); el.svg.setAttribute('class', 'structure-svg'); el.toast = h('div', { class:'studio-toast', role:'status', hidden:true });
     el.canvas = h('div', { class:'studio-canvas structure-canvas', tabIndex:0, role:'application', 'aria-label':'Molecule canvas. Arrow keys move between atoms, letters change an atom, Tab adds one, Delete removes it.' }, el.svg, el.toast);
     el.inspector = h('section', { class:'studio-inspector', 'aria-label':'Selected part' }); el.facts = h('div', { class:'structure-facts', 'aria-live':'polite' }); el.code = h('textarea', { spellcheck:false, 'aria-label':'chemfig code', oninput:codeTyped }); el.problem = h('output'); el.ghost = h('div', { class:'studio-ghost', hidden:true });
-    el.side = h('div', { class:'studio-side' }, el.inspector, h('section', { class:'studio-code' }, el.facts, h('h3', {}, 'chemfig code'), h('button', { type:'button', class:'studio-codes', 'aria-expanded':'false', onclick:event => { const open = event.currentTarget.parentElement.classList.toggle('open'); event.currentTarget.textContent = open ? 'Hide code' : 'Show code'; event.currentTarget.setAttribute('aria-expanded', String(open)); } }, 'Show code'), el.code, el.problem)); el.body = h('div', { class:'studio-body' }, el.palette, el.canvas, el.side);
+    el.side = h('div', { class:'studio-side' }, el.inspector, h('section', { class:'studio-code' }, el.facts, h('h3', {}, 'chemfig code'), h('div', { class:'structure-codes' }, h('button', { type:'button', class:'studio-codes', 'aria-expanded':'false', onclick:event => { const open = event.currentTarget.closest('.studio-code').classList.toggle('open'); event.currentTarget.textContent = open ? 'Hide code' : 'Show code'; event.currentTarget.setAttribute('aria-expanded', String(open)); } }, 'Show code'), el.copy = h('button', { type:'button', title:'Copy the whole \\chemfig command, ready for LaTeX', onclick:copyCode }, root.Icons.create('copy', 15), 'Copy for LaTeX')), el.code, el.problem)); el.body = h('div', { class:'studio-body' }, el.palette, el.canvas, el.side);
     el.dialog = h('dialog', { class:'studio structure', 'aria-labelledby':'structureTitle' }, bar, el.body, el.ghost); document.body.append(el.dialog);
     el.tools = h('div', { class:'studio-tools' }); el.stageBox = h('div', { class:'studio structure embedded stage' }); el.trayBox = h('div', { class:'studio structure embedded' }, el.tools); for (const box of [el.stageBox, el.trayBox]) box.addEventListener('keydown', keyDown);
     el.canvas.addEventListener('pointerdown', down); el.canvas.addEventListener('pointermove', event => S?.drag ? dragMove(event) : hoverMove(event)); el.canvas.addEventListener('pointerup', dragEnd); el.canvas.addEventListener('pointercancel', dragCancel); el.canvas.addEventListener('pointerleave', () => { if (S && !S.drag) { S.hover = null; draw(); } });
@@ -197,8 +197,16 @@
   /* ---------- Side panel ---------- */
   function select(ids) { S.selected = ids; refresh(false); draw(); }
   function toast(message) { ui.toast.textContent = message; ui.toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { ui.toast.hidden = true; }, 4200); }
+  /* The code box holds only what goes between the braces, so this copies the whole command. */
+  async function copyCode() {
+    flushCode(); if (S.broken) { toast('Fix the code before copying it.'); return; }
+    const text = `\\chemfig{${ui.code.value.trim().replace(/^\\chemfig\s*\{([\s\S]*)\}$/, '$1')}}`; let copied = true;
+    try { await navigator.clipboard.writeText(text); }
+    catch (_) { const temp = h('textarea', { value:text, style:'position:fixed; opacity:0' }); ui.canvas.append(temp); temp.focus({ preventScroll:true }); temp.select(); try { copied = document.execCommand('copy'); } catch (_) { copied = false; } temp.remove(); ui.copy.focus({ preventScroll:true }); }
+    if (S) toast(copied ? 'Copied. In LaTeX, add \\usepackage{chemfig} once at the top.' : 'The browser blocked copying. Choose Show code and copy it from there.');
+  }
   function refresh(code = true) {
-    ui.undo.disabled = S.at === 0; ui.redo.disabled = S.at === S.history.length - 1; ui.apply.disabled = !S.live && !S.m.atoms.length; if (code) { ui.code.value = S.m.toChemfig(); ui.problem.textContent = ''; S.broken = false; } facts(); inspect();
+    ui.undo.disabled = S.at === 0; ui.redo.disabled = S.at === S.history.length - 1; ui.apply.disabled = !S.live && !S.m.atoms.length; ui.copy.disabled = !S.m.atoms.length; if (code) { ui.code.value = S.m.toChemfig(); ui.problem.textContent = ''; S.broken = false; } facts(); inspect();
   }
   function facts() {
     const sum = S.m.composition(), over = S.m.overfull(), spare = S.m.unfilled(), rows = []; if (sum) { const [formula, sign] = sum.formula.split('^'); rows.push(h('strong', { html:formula.replace(/(\d+)/g, '<sub>$1</sub>') + (sign ? `<sup>${sign.replace('-', '−')}</sup>` : '') }), h('span', {}, `Relative mass ${sum.mass.toFixed(1)}`)); } else if (S.m.atoms.length) rows.push(h('span', {}, 'No formula: a label is not an element'));

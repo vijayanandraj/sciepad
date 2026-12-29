@@ -5,6 +5,7 @@
 .structure .structure-part { min-width:0; height:44px; padding:3px; cursor:grab; touch-action:none; user-select:none; }
 .structure-part svg { max-width:100%; max-height:100%; font-size:10px; pointer-events:none; }
 .structure-part.atom svg, .structure-part.mark svg { font-size:16px; } .structure-part.group svg { font-size:11px; }
+.structure-codes { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-bottom:8px; } .structure-codes button { display:inline-flex; align-items:center; gap:6px; } .panel .structure-codes { order:6; margin:4px 16px 10px; } .panel .structure-codes .studio-codes { margin:0 !important; }
 .structure .studio-code textarea { white-space:pre-wrap; overflow-wrap:anywhere; }
 .structure-canvas { color:var(--text); } .structure-canvas.empty::before { content:"Drag a ring or an atom here to start"; position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:15px; pointer-events:none; }
 /* The drawing is made anew at every change. The canvas takes the presses, because a browser sends no click or double-click when what was pressed is gone. */

@@ -53,7 +53,7 @@ Choose **Molecule** under Insert, or click a structure on the page. The arrows b
 
 The molecular formula and relative mass update as you draw. Atoms with too many bonds are pointed out, and missing hydrogens can be filled in with one click.
 
-Drawings are saved as [chemfig](https://ctan.org/pkg/chemfig) code, a syntax used in LaTeX, which **Show code** lets you see and edit. Reaction schemes are written as code.
+Drawings are saved as [chemfig](https://ctan.org/pkg/chemfig) code, a syntax used in LaTeX, which **Show code** lets you see and edit. **Copy for LaTeX** copies the whole command. Reaction schemes are written as code.
 
 ## Chemistry
 
