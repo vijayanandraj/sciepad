@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Mermaid editor: drag and drop, free | SciePad</title>
+  <meta name="description" content="Edit Mermaid flowcharts, sequence, class, state, and ER diagrams by dragging. The code is written for you. Save as SVG or PNG. Free, and works offline.">
+  <link rel="canonical" href="https://sciepad.com/mermaid-editor/">
+  <link rel="icon" href="/app/assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sciepad.com/mermaid-editor/">
+  <meta property="og:title" content="A Mermaid editor you can drag and drop">
+  <meta property="og:description" content="Edit Mermaid flowcharts, sequence, class, state, and ER diagrams by dragging. The code is written for you. Save as SVG or PNG. Free, and works offline.">
+  <meta property="og:image" content="https://sciepad.com/media/diagrams.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:site_name" content="SciePad">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/app/vendor/katex/fonts/KaTeX_Main-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "Edit a Mermaid flowchart by dragging",
+    "description": "Rename the boxes of a flowchart, drop a decision onto an arrow, watch everything move to make room, and pick a colour.",
+    "thumbnailUrl": "https://sciepad.com/media/diagrams.jpg",
+    "contentUrl": "https://sciepad.com/media/diagrams.mp4",
+    "uploadDate": "2026-12-24T19:10:53+05:30",
+    "duration": "PT35S"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header>
+    <a class="brand" href="/"><img src="/app/assets/favicon.svg" width="36" height="36" alt="">SciePad</a>
+    <nav aria-label="Main"><a href="/#videos">Videos</a><a href="/#privacy">Privacy</a><a href="/#get">Online or offline</a><a href="https://github.com/vijayanandraj/sciepad">GitHub</a></nav>
+    <a class="button small" href="/app/">Open SciePad</a>
+  </header>
+
+  <main id="main" class="use">
+    <section class="hero">
+      <h1>A Mermaid editor you can drag and drop</h1>
+      <div class="desk">
+        <div class="pitch">
+          <p class="intro">Change the diagram, not the code. Drop a shape on an arrow, drag between lifelines, or double-click to rename. SciePad writes the Mermaid for you, and you can edit that too.</p>
+          <div class="actions"><a class="button main" href="/app/#sample=low-level-design">Open a sample design</a><a class="button" href="https://apps.microsoft.com/detail/9NZQQJSMVFZW">Get the Windows app</a></div>
+          <p class="note">Choose “Edit a copy”, then click its sequence diagram to change it. Free, with no account.</p>
+        </div>
+        <video controls playsinline preload="none" width="1920" height="1080" poster="/media/diagrams.jpg" src="/media/diagrams.mp4" aria-label="Video: Edit a Mermaid flowchart by dragging"></video>
+      </div>
+    </section>
+
+    <section class="anything">
+      <h2>Draw it, or bring your own</h2>
+      <ol>
+        <li><b>Start a diagram, or open one.</b> Choose a kind under Diagrams, or open a Markdown file that already has Mermaid blocks and click the diagram.</li>
+        <li><b>Drop shapes where they belong.</b> On an arrow, a shape goes in between. On a box, it is connected to it. Everything else moves to make room.</li>
+        <li><b>Connect and rename.</b> Drag a round + from one box to another. Double-click any text to change it.</li>
+        <li><b>See the code change with it.</b> The Mermaid code is beside the diagram. Edit either one, and the other follows.</li>
+        <li><b>Take it with you.</b> Save the diagram as SVG or PNG, or keep it in the Markdown file, which GitHub draws too.</li>
+      </ol>
+    </section>
+
+    <section class="detail">
+      <h2>Five kinds you can edit by dragging</h2>
+      <img src="/media/class-diagram.png" width="1950" height="1110" alt="A Mermaid class diagram being edited in SciePad, with shapes to drag on the left and the Mermaid code on the right" loading="lazy">
+      <dl>
+        <div><dt>Flowcharts</dt><dd>Steps, decisions, groups, colours, and four directions</dd></div>
+        <div><dt>Sequence diagrams</dt><dd>Draw messages between lifelines, reorder them, and wrap them in a loop or an if / else</dd></div>
+        <div><dt>Class diagrams</dt><dd>Classes, interfaces, abstract classes, and enums, with their members</dd></div>
+        <div><dt>State diagrams</dt><dd>States and the moves between them</dd></div>
+        <div><dt>Entity relationship diagrams</dt><dd>Tables, their columns, and how they relate</dd></div>
+        <div><dt>Everything else</dt><dd>Gantt charts and other kinds open as code with a live picture beside it</dd></div>
+      </dl>
+      <h3>It stays ordinary Mermaid</h3>
+      <p>There is no special format. A diagram is a <a href="https://mermaid.js.org">Mermaid</a> code block in a Markdown file, so it can live in Git beside the code it describes, and a change to it shows up in a review.</p>
+      <pre><code>flowchart LR
+  A[Dissolve] --&gt; B[Crystallise]
+  B --&gt; C{Pure?}
+  C --&gt;|Yes| D[Dry]
+  C --&gt;|No| B</code></pre>
+    </section>
+
+    <section class="questions">
+      <h2>Good to know</h2>
+      <div>
+        <details><summary>Can I open diagrams I already have?</summary><p>Yes. Open the Markdown file, or paste the Mermaid block into the source. If a diagram uses syntax the visual editor cannot follow, it opens as code with a live picture, so nothing in it is lost.</p></details>
+        <details><summary>Can I put boxes exactly where I want?</summary><p>No. Mermaid arranges the diagram itself. You choose the order, the direction, and the groups.</p></details>
+        <details><summary>Are my diagrams uploaded?</summary><p>No. They stay on your device, and there is no account. That matters for designs that can’t leave the company.</p></details>
+        <details><summary>Does it work offline?</summary><p>Yes. The Windows app never needs the internet. In a browser, you need it only to open SciePad.</p></details>
+        <details><summary>Can I put a diagram in a Word document?</summary><p>Yes. Export the document to Word, and each diagram becomes a picture in it. Or save the diagram as a PNG.</p></details>
+        <details><summary>Can two people edit one diagram together?</summary><p>Not at the same time. Send a read-only link, or keep the file in Git.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Diagrams sit in a real document, beside tables and formulas. See <a href="/#engineers">SciePad for design documents</a>.</p>
+    <nav aria-label="More"><a href="/app/">Open the editor</a><a href="/">About SciePad</a><a href="/exam-paper-maker/">Exam paper maker</a><a href="/chemical-structure-editor/">Chemical structure editor</a><a href="/privacy/">Privacy policy</a><a href="https://github.com/vijayanandraj/sciepad/issues">Report a problem</a></nav>
+  </footer>
+</body>
+</html>

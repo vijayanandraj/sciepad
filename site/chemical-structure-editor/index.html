@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draw chemical structures online, free, as chemfig | SciePad</title>
+  <meta name="description" content="Draw molecules by dragging rings, atoms, and groups in your browser. See the formula and relative mass as you draw, and copy the chemfig code for LaTeX. Free.">
+  <link rel="canonical" href="https://sciepad.com/chemical-structure-editor/">
+  <link rel="icon" href="/app/assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sciepad.com/chemical-structure-editor/">
+  <meta property="og:title" content="Draw chemical structures in your browser">
+  <meta property="og:description" content="Draw molecules by dragging rings, atoms, and groups in your browser. See the formula and relative mass as you draw, and copy the chemfig code for LaTeX. Free.">
+  <meta property="og:image" content="https://sciepad.com/media/molecules.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:site_name" content="SciePad">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/app/vendor/katex/fonts/KaTeX_Main-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "Draw a molecule in SciePad",
+    "description": "Draw benzoic acid from a ring: pull out a bond, make a double bond, drop a group onto an atom, and see the formula and mass worked out.",
+    "thumbnailUrl": "https://sciepad.com/media/molecules.jpg",
+    "contentUrl": "https://sciepad.com/media/molecules.mp4",
+    "uploadDate": "2026-12-24T19:10:53+05:30",
+    "duration": "PT29S"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header>
+    <a class="brand" href="/"><img src="/app/assets/favicon.svg" width="36" height="36" alt="">SciePad</a>
+    <nav aria-label="Main"><a href="/#videos">Videos</a><a href="/#privacy">Privacy</a><a href="/#get">Online or offline</a><a href="https://github.com/vijayanandraj/sciepad">GitHub</a></nav>
+    <a class="button small" href="/app/">Open SciePad</a>
+  </header>
+
+  <main id="main" class="use">
+    <section class="hero">
+      <h1>Draw chemical structures in your browser</h1>
+      <div class="desk">
+        <div class="pitch">
+          <p class="intro">Drop a ring on the page, pull out a bond, and press O for oxygen. SciePad works out the molecular formula and relative mass as you draw, and writes the chemfig code for you.</p>
+          <div class="actions"><a class="button main" href="/app/">Open the editor</a><a class="button" href="https://apps.microsoft.com/detail/9NZQQJSMVFZW">Get the Windows app</a></div>
+          <p class="note">Choose Molecule under Insert to begin. Free, with no account, and nothing you draw is uploaded.</p>
+        </div>
+        <video controls playsinline preload="none" width="1920" height="1080" poster="/media/molecules.jpg" src="/media/molecules.mp4" aria-label="Video: Draw a molecule in SciePad"></video>
+      </div>
+    </section>
+
+    <section class="anything">
+      <h2>Benzoic acid in five steps</h2>
+      <ol>
+        <li><b>Choose Molecule.</b> A canvas opens on the page, with its tools beside it.</li>
+        <li><b>Drag a benzene ring onto the canvas.</b> Seven other rings, from cyclopropane to cycloheptane, are there too.</li>
+        <li><b>Press the round + on a corner.</b> That pulls out a bond to a new carbon.</li>
+        <li><b>Add an oxygen, and make its bond double.</b> Pull out another bond and press O. Then click the bond and press 2.</li>
+        <li><b>Drop an OH group on the same carbon.</b> The panel now shows C<sub>7</sub>H<sub>6</sub>O<sub>2</sub>, with a relative mass of 122.1.</li>
+      </ol>
+    </section>
+
+    <section class="detail">
+      <h2>What you can draw</h2>
+      <img src="/media/molecule-on-page.png" width="2040" height="1290" alt="Ethanoic acid being drawn on a chemistry exam paper in SciePad, with atoms, groups, rings, and bonds to drag beside it" loading="lazy">
+      <dl>
+        <div><dt>Atoms and groups</dt><dd>Ten common elements, and OH, CH<sub>3</sub>, NH<sub>2</sub>, COOH, CHO, NO<sub>2</sub>, and CN. Type any other label</dd></div>
+        <div><dt>Rings</dt><dd>Benzene with bonds or a circle, and rings of three to seven atoms. Drop a ring on a bond to fuse the two</dd></div>
+        <div><dt>Bonds</dt><dd>Single, double, triple, and wedged or hashed bonds for shape</dd></div>
+        <div><dt>Charges and electrons</dt><dd>Positive and negative charges, lone pairs, and single electrons</dd></div>
+        <div><dt>Checks as you draw</dt><dd>Atoms with too many bonds are pointed out, and missing hydrogens go in with one click</dd></div>
+        <div><dt>Reactions around it</dt><dd>Balanced equations, equilibria, and conditions sit in the text beside the structure</dd></div>
+      </dl>
+      <h3>The chemfig code is written for you</h3>
+      <p>Every drawing is saved as <a href="https://ctan.org/pkg/chemfig">chemfig</a>, the LaTeX package for structures. Choose <b>Show code</b> to see it, change it, or copy it into a LaTeX document. It works the other way too: put chemfig code in your document, then click the structure to edit it by hand. This is phenol:</p>
+      <pre><code>\chemfig{*6(-=-(-OH)=-=)}</code></pre>
+    </section>
+
+    <section class="questions">
+      <h2>Good to know</h2>
+      <div>
+        <details><summary>Can I use the drawing in Word?</summary><p>Yes. Export the document to Word, and each structure becomes a picture in it. Reaction equations become Word equations.</p></details>
+        <details><summary>Can I save a structure as an image file?</summary><p>Not on its own yet. Export the document to Word or PDF to take the drawing with you.</p></details>
+        <details><summary>Does it read SMILES or MOL files?</summary><p>No. It reads and writes chemfig.</p></details>
+        <details><summary>Can it draw reaction mechanisms?</summary><p>Not with curved arrows. One-line reaction schemes work, and are written as code. Polymer brackets are not supported.</p></details>
+        <details><summary>Does all chemfig code work?</summary><p>Most of what structures need does: branches, rings, fused rings, all nine bond types, charges, and lone pairs. Anything it cannot draw is shown in red with the reason, rather than drawn wrongly.</p></details>
+        <details><summary>Does it work offline?</summary><p>Yes. The Windows app never needs the internet. In a browser, you need it only to open SciePad.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>The structure sits in a real document, so SciePad is handy for <a href="/exam-paper-maker/">chemistry exam papers</a> and lab reports.</p>
+    <nav aria-label="More"><a href="/app/">Open the editor</a><a href="/">About SciePad</a><a href="/exam-paper-maker/">Exam paper maker</a><a href="/mermaid-editor/">Mermaid editor</a><a href="/privacy/">Privacy policy</a><a href="https://github.com/vijayanandraj/sciepad/issues">Report a problem</a></nav>
+  </footer>
+</body>
+</html>
