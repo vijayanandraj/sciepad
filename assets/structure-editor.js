@@ -203,7 +203,7 @@
     const text = `\\chemfig{${ui.code.value.trim().replace(/^\\chemfig\s*\{([\s\S]*)\}$/, '$1')}}`; let copied = true;
     try { await navigator.clipboard.writeText(text); }
     catch (_) { const temp = h('textarea', { value:text, style:'position:fixed; opacity:0' }); ui.canvas.append(temp); temp.focus({ preventScroll:true }); temp.select(); try { copied = document.execCommand('copy'); } catch (_) { copied = false; } temp.remove(); ui.copy.focus({ preventScroll:true }); }
-    if (S) toast(copied ? 'Copied. In LaTeX, add \\usepackage{chemfig} once at the top.' : 'The browser blocked copying. Choose Show code and copy it from there.');
+    if (S) toast(copied ? 'Copied. In LaTeX, add \\usepackage{chemfig} once at the top.' : 'Copying was blocked. Copy the code from the code box instead.');
   }
   function refresh(code = true) {
     ui.undo.disabled = S.at === 0; ui.redo.disabled = S.at === S.history.length - 1; ui.apply.disabled = !S.live && !S.m.atoms.length; ui.copy.disabled = !S.m.atoms.length; if (code) { ui.code.value = S.m.toChemfig(); ui.problem.textContent = ''; S.broken = false; } facts(); inspect();

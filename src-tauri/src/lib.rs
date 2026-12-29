@@ -12,7 +12,7 @@ use std::{
 };
 
 use serde::Serialize;
-use tauri::{ipc, AppHandle, Emitter, Manager, State, WebviewWindow, WebviewWindowBuilder};
+use tauri::{ipc, AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -292,6 +292,33 @@ fn is_editor_page(url: &tauri::Url) -> bool {
     dev || url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
 }
 
+/// Where a window has to start along one side of the screen, and how long it may be, for all of it to be seen. None if it
+/// is no longer than the space there is. `edge` is the frame that Windows counts as part of the window but does not draw.
+fn fitted(length: u32, space_start: i32, space: u32, edge: u32) -> Option<(i32, u32)> {
+    (length > space + 2 * edge).then_some((space_start, space))
+}
+
+/// The size of the window is kept between runs, and may be more than this screen has room for beside the taskbar. The end
+/// of the tools panel would then be out of reach.
+fn keep_on_screen(window: &WebviewWindow) -> tauri::Result<()> {
+    let Some(monitor) = window.current_monitor()? else { return Ok(()) };
+    if window.is_maximized()? || window.is_fullscreen()? {
+        return Ok(());
+    }
+    let (area, edge) = (monitor.work_area(), (4.0 + 4.0 * monitor.scale_factor()) as u32);
+    let (outer, inner, at) = (window.outer_size()?, window.inner_size()?, window.outer_position()?);
+    let across = fitted(outer.width, area.position.x, area.size.width, edge);
+    let down = fitted(outer.height, area.position.y, area.size.height, edge);
+    if across.is_none() && down.is_none() {
+        return Ok(());
+    }
+    let (x, width) = across.unwrap_or((at.x, outer.width));
+    let (y, height) = down.unwrap_or((at.y, outer.height));
+    // Sizes are set without the frame and title bar.
+    window.set_size(PhysicalSize::new(width - (outer.width - inner.width), height - (outer.height - inner.height)))?;
+    window.set_position(PhysicalPosition::new(x, y))
+}
+
 pub fn run() {
     tauri::Builder::default()
         // Must be registered first: a second launch hands its files to the window that is already open.
@@ -337,7 +364,10 @@ pub fn run() {
             if let Some(data) = data {
                 window = window.data_directory(data);
             }
-            window.build()?;
+            let window = window.build()?;
+            if let Err(error) = keep_on_screen(&window) {
+                eprintln!("Could not fit the window to the screen: {error}");
+            }
             Ok(())
         })
         .run(tauri::generate_context!())
@@ -347,6 +377,19 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_too_long_for_the_screen_are_shortened() {
+        // 1630 pixels where the taskbar leaves 1504, as on a laptop at 200%.
+        assert_eq!(fitted(1630, 0, 1504, 16), Some((0, 1504)));
+        // A taskbar at the top moves the start.
+        assert_eq!(fitted(1630, 96, 1504, 16), Some((96, 1504)));
+        assert_eq!(fitted(1400, 0, 1504, 16), None);
+        // A window that fills the space exactly is a little longer, by the frame that is not drawn.
+        assert_eq!(fitted(1526, 0, 1504, 12), None);
+        // Beyond that, part of it is off the screen.
+        assert_eq!(fitted(2590, 0, 2560, 12), Some((0, 2560)));
+    }
 
     #[test]
     fn only_listed_files_are_permitted() {
