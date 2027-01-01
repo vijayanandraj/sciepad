@@ -17,7 +17,7 @@ SciePad is for papers, lab reports, exam papers, and technical documents: anythi
 | **Diagrams** | A drag-and-drop studio for flowcharts, sequences, states, classes, and data models |
 | **Exam papers** | Marks with a running total, working space, page breaks, and (a), (i) numbering |
 
-Export to **PDF**, or to **Word** with equations that can still be edited there. Everything works offline. There are no accounts, and your documents are never uploaded.
+Export to **PDF**, or to **Word** with equations that can still be edited there. Bring in a **Word document**, a **PDF**, or a **web page**, change it, and export it again. Everything but fetching web pages works offline. There are no accounts, and your documents are never uploaded.
 
 **Start from a template:** research paper, lab report, maths exam, physics exam, chemistry exam, low-level design, and instructions for AI coding assistants.
 
@@ -157,6 +157,18 @@ Flowchart, sequence, state, class, and entity relationship diagrams can be edite
 - **Export > Copy a read-only link** copies a link that contains the document itself. The document travels in the part of the link that browsers never send to a server. Documents with embedded images make long links that some chat or email apps cut off.
 - The **eye** button fills the screen for reading. Esc closes it.
 
+## Bringing in Word, PDF, and web pages
+
+Choose **File > Import Word or PDF** or **File > Import a web page**, or drop a file on the page. Each becomes a new document, so the original is never changed. A note at the top says what to check.
+
+| From | What comes across |
+| --- | --- |
+| **Word** (.docx) | Headings, lists, tables, pictures, links, footnotes, and page breaks. Word equations become formulas you can edit. Left out: charts and shapes drawn in Word, comments, and equations from the old equation editor |
+| **PDF** | Text in reading order, also from two columns, with headings, lists, tables, links, and code worked out from the layout. Formulas and figures become pictures, because a PDF does not say how they were made. Scanned pages have no text to read |
+| **Web page** | The article without menus and advertising, with its pictures, tables, code, and formulas. Made for articles, documentation, Wikipedia, and arXiv; links to PDF and Word files and shared Google Docs work too |
+
+Some websites refuse to be read, and some need you to sign in. Copy such a page in your browser and paste it into the same window.
+
 ## Windows app
 
 **[Get SciePad from the Microsoft Store](https://apps.microsoft.com/detail/9NZQQJSMVFZW)**, for 64-bit Windows 10 and 11. It opens `.md` and `.markdown` files, and the Store keeps it up to date. The first time it starts, it copies the documents of a SciePad you installed from GitHub; after that the two are separate. Uninstalling the Store version removes the documents kept in it, so save a file of anything that matters.
@@ -169,7 +181,7 @@ The app can only read and write files you pick in a dialog or open from Explorer
 
 ## Privacy
 
-Documents are stored on your device: in the browser's local storage (typically about 5 MB per site, shared by all documents and embedded images), or in the Windows app's own folder. There is no account system, and documents are never uploaded. A share link contains the document, so anyone who has the link can read it.
+Documents are stored on your device: in the browser's local storage (typically about 5 MB per site, shared by all documents and embedded images), or in the Windows app's own folder. There is no account system, and documents are never uploaded. Word and PDF files are read on your device. When you import a web page on sciepad.com, its server fetches the page for you and keeps no record of it; the Windows app asks the website directly. A share link contains the document, so anyone who has the link can read it.
 
 sciepad.com counts visits with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which records things like which page was opened, which site the visitor came from, and how fast the page loaded. It uses no cookies, and nothing you write is sent, including what is inside a share link. The Windows app has no analytics.
 
@@ -180,7 +192,7 @@ npm install
 npm run build       # copies the libraries into vendor/
 ```
 
-Then open `index.html`. There is no framework or bundler: the page is `index.html`, and each editor is a plain script in `assets/`.
+Then open `index.html`, or run `npm run serve`, which importing PDFs and web pages needs. There is no framework or bundler: the page is `index.html`, and each editor is a plain script in `assets/`.
 
 | Path | What it holds |
 | --- | --- |
@@ -194,6 +206,9 @@ Then open `index.html`. There is no framework or bundler: the page is `index.htm
 | `assets/diagram-models.js`, `diagram-studio.js` | Diagrams |
 | `assets/templates.js` | The welcome page, document templates, and starter diagrams |
 | `assets/docx-export.js` | Word export |
+| `assets/importer.js` | Importing: the windows, fetching, and fitting pictures into storage |
+| `assets/import-docx.js`, `import-pdf.js`, `import-html.js` | Reading Word files, PDFs, and web pages, and writing them as Markdown |
+| `functions/api/page.js` | The relay that fetches a web page for the website, run by Cloudflare Pages |
 | `src-tauri/` | The Windows app |
 | `site/` | The landing page, a page about each main use, the videos, and the sample documents. The build lists every page in `sitemap.xml` |
 
@@ -215,4 +230,4 @@ SciePad is free to use. If it helps you, [star it on GitHub](https://github.com/
 
 ## License
 
-[MIT](LICENSE). SciePad uses Marked, DOMPurify, Mermaid, KaTeX (with its mhchem extension), and docx, under their own licenses.
+[MIT](LICENSE). SciePad uses Marked, DOMPurify, Mermaid, KaTeX (with its mhchem extension), docx, PDF.js, and Readability, under their own licenses.

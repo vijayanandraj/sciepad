@@ -14,6 +14,8 @@
     save:(path, contents) => invoke('save_file', { path, contents }),
     /* Resolves to the saved file name, or null when cancelled. */
     exportBlob:async (blob, name) => invoke('export_file', new Uint8Array(await blob.arrayBuffer()), { headers:{ 'x-file-name':encodeURIComponent(name) } }),
+    /* Resolves to { buffer, type, address }. The answer starts with the length of its description, and the page follows. */
+    fetchPage:async url => { const bytes = new Uint8Array(await invoke('fetch_page', { url })), length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), about = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + length))); return { ...about, buffer:bytes.slice(4 + length).buffer }; },
     takeOpenedFiles:() => invoke('take_opened_files'),
     onFilesOpened:callback => quietly(tauri.event.listen('files-opened', callback)),
     openExternal:url => invoke('open_external', { url }),

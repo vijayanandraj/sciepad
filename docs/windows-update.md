@@ -23,7 +23,11 @@ Saving a Markdown file and exporting to Word were tried as well.
 
 ## Waiting for the next version
 
-Nothing yet. Noticed while testing 3.2.0, and not changed:
+| # | Change | What Windows users get | Before releasing |
+| --- | --- | --- | --- |
+| 1 | **Import Word, PDF, and web pages** | Two entries under File, two under Documents, and dropping a .docx or .pdf on the page. Web pages are fetched by a new command in `src-tauri/src/lib.rs`, without the relay the website uses | The app grows by about 6 MB for the PDF reader. Mention in the Store listing that it can now ask websites for pages |
+
+Noticed while testing 3.2.0, and not changed:
 
 - The first time someone saves a file, the Save window can open in `C:\Windows\System32`. It should start in Documents.
 

@@ -99,6 +99,9 @@ body:is(.preview-mode, .shared-view) #preview { max-width:none; min-height:100%;
 :is(.ask-dialog, .library-dialog)::backdrop { background:rgba(10,20,18,.45); }
 .ask-dialog h2 { margin:0 0 10px; font-size:17px; overflow-wrap:anywhere; } .ask-dialog p { margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.5; }
 .ask-dialog input { width:100%; margin-bottom:14px; padding:8px 10px; border:1px solid var(--border); border-radius:7px; background:var(--panel); color:var(--text); font:inherit; font-size:14px; }
+.import-dialog { width:min(520px, calc(100vw - 32px)); } .import-dialog hr { margin:16px 0; border:0; border-top:1px solid var(--border); } .ask-dialog .import-status { min-height:1.5em; margin:0 0 10px; } .ask-dialog .import-error { color:var(--error); }
+.import-paste { min-height:64px; max-height:120px; overflow:auto; padding:10px 12px; border:1.5px dashed var(--border); border-radius:8px; color:var(--muted); font-size:14px; cursor:text; caret-color:var(--accent); } .import-paste:empty::before { content:attr(data-hint); } .import-paste:focus { border-color:var(--accent); outline:none; } .import-paste[contenteditable=false] { opacity:.5; }
+#importBanner span { white-space:normal; line-height:1.4; }
 .ask-buttons { display:flex; justify-content:flex-end; gap:8px; } .ask-buttons .danger { border-color:#b91c1c; background:#c81e1e; color:#fff; } .ask-buttons .danger:hover:not(:disabled) { background:#a51717; }
 .library-dialog { width:min(820px, calc(100vw - 32px)); max-height:min(760px, calc(100vh - 32px)); padding:0; border:1px solid var(--border); border-radius:14px; background:var(--panel); color:var(--text); box-shadow:0 20px 48px rgba(0,0,0,.3); }
 .library-header { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:8px; padding:14px 18px; border-bottom:1px solid var(--border); background:var(--panel); } .library-header h2 { margin:0 auto 0 0; font-size:18px; }

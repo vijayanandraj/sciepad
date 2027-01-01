@@ -32,6 +32,10 @@
   <script src="./assets/table-editor.js"></script>
   <script src="./assets/docx-export.js"></script>
   <script src="./assets/live-page.js"></script>
+  <script src="./assets/import-html.js"></script>
+  <script src="./assets/import-docx.js"></script>
+  <script src="./assets/import-pdf.js"></script>
+  <script src="./assets/importer.js"></script>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
   <link rel="stylesheet" href="./assets/app.css">
   <link rel="stylesheet" href="./assets/diagram-studio.css">
@@ -48,6 +52,9 @@
       <div class="picker"><button id="fileButton" class="compact" type="button" data-icon="open" title="Open and save files" aria-label="File" aria-expanded="false" aria-controls="fileMenu">File</button>
         <div id="fileMenu" class="menu" role="group" aria-label="File" hidden>
           <button id="openButton" type="button" data-icon="open">Open file…<kbd>Ctrl+O</kbd></button>
+          <button id="importButton" type="button" data-icon="docx">Import Word or PDF…</button>
+          <button id="importWebButton" type="button" data-icon="html">Import a web page…</button>
+          <hr>
           <button id="saveButton" type="button" data-icon="save">Save to a file<kbd>Ctrl+S</kbd></button>
           <button id="saveAsButton" type="button" data-icon="copy">Save as…</button>
           <hr>
@@ -77,6 +84,7 @@
     </div>
   </header>
   <div id="sharedBanner" class="shared-banner" hidden><span>Shared document (read-only): <strong id="sharedTitle"></strong></span><button id="editCopyButton" type="button" data-icon="pencil" title="Save this document to your browser and edit it">Edit a copy</button></div>
+  <div id="importBanner" class="shared-banner" role="status" hidden><span id="importText"></span><button id="importDismiss" type="button" data-icon="close">Close</button></div>
   <div id="movedBanner" class="shared-banner" role="status" hidden><span id="movedText">SciePad has a new address: <strong>sciepad.com</strong>. Documents you saved here can be copied there.</span><button id="moveButton" type="button" data-icon="documents">Copy my documents there</button><button id="movedDismiss" type="button">Not now</button></div>
   <main class="workspace">
     <section class="pane source-pane" aria-label="Source">
@@ -120,6 +128,7 @@
   <input id="imageInput" class="sr-only" type="file" accept="image/*" tabindex="-1" aria-label="Picture">
   <button id="exitPreviewButton" class="exit-preview" type="button" data-icon="close" hidden>Exit preview (Esc)</button>
   <input id="fileInput" class="sr-only" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+  <input id="importInput" class="sr-only" type="file" tabindex="-1" aria-label="Word document, PDF, or web page">
   <dialog id="libraryDialog" class="library-dialog" aria-labelledby="libraryTitle">
     <div class="library-header">
       <h2 id="libraryTitle">Documents</h2>
@@ -138,6 +147,11 @@
       <button type="button" data-document-template="skill" data-icon="skill" data-icon-size="19">Agent skill (SKILL.md)</button>
       <button type="button" data-document-template="copilot" data-icon="copilot" data-icon-size="19">GitHub Copilot instructions</button>
       <button type="button" data-document-template="claude" data-icon="claude" data-icon-size="19">Claude project instructions</button>
+    </div>
+    <h3>Bring something in</h3>
+    <div id="importList" class="library-new">
+      <button type="button" data-import="file" data-icon="docx" data-icon-size="19">Word or PDF file</button>
+      <button type="button" data-import="web" data-icon="html" data-icon-size="19">Web page</button>
     </div>
     <h3>Saved on this device</h3>
     <ul id="libraryList" class="library-list"></ul>
@@ -185,6 +199,8 @@
     const mermaidMenu = document.getElementById('mermaidMenu');
     const docName = document.getElementById('docName');
     const fileInput = document.getElementById('fileInput');
+    const importInput = document.getElementById('importInput');
+    const importBanner = document.getElementById('importBanner');
     const libraryDialog = document.getElementById('libraryDialog');
     const libraryList = document.getElementById('libraryList');
     const exitPreviewButton = document.getElementById('exitPreviewButton');
@@ -234,7 +250,7 @@
       localStorage.setItem(DOC_PREFIX + doc.id, content); library.unshift(doc); writeLibrary(); return doc;
     }
     function openDocument(id) {
-      const doc = library.find(entry => entry.id === id); if (!doc) return;
+      const doc = library.find(entry => entry.id === id); if (!doc) return; importBanner.hidden = true; // its notes are about the document being left
       LivePage.finish(); // anything still open belongs to the document being left
       currentId = id;
       try { localStorage.setItem(CURRENT_KEY, id); editor.value = localStorage.getItem(DOC_PREFIX + id) ?? ''; } catch (_) { editor.value = ''; }
@@ -520,6 +536,12 @@
       try { const [handle] = await window.showOpenFilePicker({ types:MARKDOWN_FILE_TYPES }); const file = await handle.getFile(); loadMarkdownText(file.name, await file.text(), { handle }); }
       catch (error) { if (error.name !== 'AbortError') { console.error('Open error:', error); setSaveStatus('Could not open file'); } }
     }
+    /* ---- Word, PDF and web pages become new documents ---- */
+    async function importFile(file) { await LivePage.finish(); await Importer.open(file); }
+    function importFrom(what) { libraryDialog.close(); if (what === 'web') Importer.openAddress(); else importInput.click(); }
+    function importDone({ name, from, warnings }) {
+      setSaveStatus(`Imported “${name}”`); importBanner.hidden = !warnings.length; document.getElementById('importText').textContent = `Imported from ${from}. ${warnings.join(' ')}`;
+    }
     /* Files opened from Explorer wait until any open dialog closes, so they never replace a document mid-edit. */
     async function openWaitingFiles() {
       if (document.querySelector('dialog[open]')) { setTimeout(openWaitingFiles, 400); return; }
@@ -700,11 +722,11 @@
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('preview-mode')) setPreviewMode(false); });
     docName.addEventListener('input', renameDocument);
     docName.addEventListener('blur', () => { if (!docName.value.trim()) docName.value = 'Untitled'; });
-    fileInput.addEventListener('change', async () => { const file = fileInput.files[0]; fileInput.value = ''; if (!file) return; await LivePage.finish(); try { loadMarkdownText(file.name, await file.text()); } catch (_) { setSaveStatus('Could not read file'); } });
+    fileInput.addEventListener('change', async () => { const file = fileInput.files[0]; fileInput.value = ''; if (!file) return; if (Importer.canOpen(file)) { importFile(file); return; } await LivePage.finish(); try { loadMarkdownText(file.name, await file.text()); } catch (_) { setSaveStatus('Could not read file'); } });
     const workspace = document.querySelector('.workspace');
     workspace.addEventListener('dragover', event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); });
     workspace.addEventListener('drop', async event => {
-      const file = event.dataTransfer.files[0]; if (!file) return; event.preventDefault(); if (file.type.startsWith('image/')) { embedImage(file); return; } if (!isMarkdownFile(file)) { setSaveStatus('Only pictures and Markdown files can be dropped here'); return; }
+      const file = event.dataTransfer.files[0]; if (!file) return; event.preventDefault(); if (file.type.startsWith('image/')) { embedImage(file); return; } if (Importer.canOpen(file)) { importFile(file); return; } if (!isMarkdownFile(file)) { setSaveStatus('Only pictures, Word, PDF, and Markdown files can be dropped here'); return; }
       await LivePage.finish(); try { loadMarkdownText(file.name, await file.text()); } catch (_) { setSaveStatus('Could not read file'); }
     });
     libraryList.addEventListener('click', event => {
@@ -717,6 +739,10 @@
     document.getElementById('saveCopyButton').addEventListener('click', saveCopy);
     document.getElementById('closeLibraryButton').addEventListener('click', () => libraryDialog.close());
     document.getElementById('openButton').addEventListener('click', settled(openFile));
+    document.getElementById('importButton').addEventListener('click', () => importFrom('file')); document.getElementById('importWebButton').addEventListener('click', settled(() => importFrom('web')));
+    document.getElementById('importList').addEventListener('click', event => { const button = event.target.closest('button'); if (button) importFrom(button.dataset.import); });
+    document.getElementById('importDismiss').addEventListener('click', () => { importBanner.hidden = true; });
+    importInput.accept = Importer.ACCEPT; importInput.addEventListener('change', () => { const file = importInput.files[0]; importInput.value = ''; if (file) importFile(file); });
     document.getElementById('saveButton').addEventListener('click', settled(saveFile));
     document.getElementById('saveAsButton').addEventListener('click', settled(saveAs)); document.getElementById('markdownButton').addEventListener('click', settled(saveAs));
     document.getElementById('shareButton').addEventListener('click', settled(shareLink));
@@ -738,6 +764,7 @@
     }
     window.marked?.use(MathText.extension);
     document.getElementById('moveButton').addEventListener('click', copyToNewAddress); document.getElementById('movedDismiss').addEventListener('click', dismissMoved);
+    Importer.configure({ create:(name, text) => openDocument(createDocument(name, text).id), done:importDone, status:setSaveStatus });
     Icons.apply(); DiagramStudio.configure({ saveBlob }); TableEditor.configure({ renderCell:(element, text) => renderInto(element, text, true) });
     LivePage.configure({
       page:preview, scroller:pageScroll, panel:document.getElementById('panel'), add:document.getElementById('addButton'), menu:document.getElementById('insertMenu'), diagrams:MERMAID_TEMPLATES,
