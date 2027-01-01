@@ -406,6 +406,11 @@ pub fn run() {
                 *app.state::<Files>().allowed.lock().unwrap() = known;
             }
             queue_arguments(handle, std::env::args().skip(1), &std::env::current_dir().unwrap_or_default());
+            // Windows starts Store apps in System32, and the first Save window opens in the folder the program runs in. Later
+            // ones open in the folder that was used last, which asking for a folder here would override.
+            if let Ok(documents) = app.path().document_dir() {
+                let _ = std::env::set_current_dir(documents);
+            }
             let mut window = WebviewWindowBuilder::from_config(handle, &app.config().app.windows[0])?
                 .on_navigation(is_editor_page);
             if let Some(data) = data {

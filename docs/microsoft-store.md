@@ -24,6 +24,8 @@ To try the package first, turn on Developer Mode in Windows, run `node scripts/b
 Add-AppxPackage -Register src-tauri\target\release\bundle\msix\files\AppxManifest.xml
 ```
 
+Start it from the Start menu, and close the installed SciePad first. Do not start `sciepad.exe` itself: it then runs without the package, and uses the documents of the installer version.
+
 `Get-AppxPackage SciePad.Trial | Remove-AppxPackage` removes it, along with the documents in it.
 
 ## How it differs from the installer version
@@ -49,17 +51,17 @@ Free (a base price of 0), in all markets, public. The currency list looks empty 
 
 ## Age ratings
 
-The questionnaire is a declaration by the publisher. The facts it asks about: SciePad is a utility with no violence, sexual content, gambling, purchases, or advertising. People cannot talk to each other or share content through it, it does not share their location, and it does not collect personal information.
+The questionnaire is a declaration by the publisher. The facts it asks about: SciePad is a utility with no violence, sexual content, gambling, purchases, or advertising. People cannot talk to each other or share content through it, it does not share their location, and it does not collect personal information. Since 3.3.0 it can fetch a web page whose address the user types, and turn it into a document. It is not a web browser: links open in the user's own browser.
 
 ## Submission options
 
 **Why the app needs `runFullTrust`:**
 
-> SciePad is a Win32 desktop app, built with Tauri (Rust) and Microsoft Edge WebView2, and packaged as MSIX. It needs runFullTrust because it is a classic desktop program, which cannot run in an app container. It uses this only to show its window and to open and save the Markdown, Word, HTML, and picture files that the user chooses in the standard Windows dialogs or opens from File Explorer. It does not ask for administrator rights, install services or drivers, or run in the background.
+> SciePad is a Win32 desktop app, built with Tauri (Rust) and Microsoft Edge WebView2, and packaged as MSIX. It needs runFullTrust because it is a classic desktop program, which cannot run in an app container. It uses this only to show its window and to open and save the Markdown, Word, PDF, HTML, and picture files that the user chooses in the standard Windows dialogs or opens from File Explorer. It asks a website for a page only when the user types its address to import it. It does not ask for administrator rights, install services or drivers, or run in the background.
 
 **Notes for certification:**
 
-> No account or sign-in is needed, and everything works offline. To see the main features: open Documents and choose a template such as "Chemistry exam paper", then click a formula, structure, table, or diagram on the page to edit it. Export makes Word, PDF, HTML, and Markdown files. SciePad opens .md and .markdown files from File Explorer, but does not make itself the default app for them.
+> No account or sign-in is needed, and everything works offline except importing a web page, which asks that website for the page. To see the main features: open Documents and choose a template such as "Chemistry exam paper", then click a formula, structure, table, or diagram on the page to edit it. Export makes Word, PDF, HTML, and Markdown files. To import, open File and choose "Import Word or PDF" or "Import a web page". SciePad opens .md and .markdown files from File Explorer, but does not make itself the default app for them.
 
 ## Store listing (English, United States)
 
@@ -75,7 +77,7 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 >
 > FORMULAS: Build maths and physics from buttons, then click any part to fill it in. Or type LaTeX if you know it.
 >
-> MOLECULES: Drag rings, atoms, and groups together. SciePad works out the molecular formula and relative mass, and points out atoms with too many bonds.
+> MOLECULES: Drag rings, atoms, and groups together. SciePad works out the molecular formula and relative mass, and points out atoms with too many bonds. Copy any structure as chemfig code for LaTeX.
 >
 > TABLES: Edit them like a small spreadsheet, and paste cells from Excel or Google Sheets.
 >
@@ -83,9 +85,11 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 >
 > EXAM PAPERS: Marks add themselves up, questions number themselves, and working space can be dragged to size.
 >
+> IMPORT: Open Word documents, PDFs, and web pages and carry on writing. Formulas and chemical equations can be edited, exam papers become numbered questions with marks, and a picture of a molecule can be redrawn as one you can change.
+>
 > Start from a template, and export to PDF, or to Word with equations that can still be edited there.
 >
-> Your work stays on your device. There is no account, nothing you write is uploaded, and everything works offline. Documents are ordinary Markdown files underneath, so you can take them anywhere. Documents kept inside the app are deleted if you uninstall it, so save files of anything that matters.
+> Your work stays on your device. There is no account, and nothing you write is uploaded. SciePad asks a website for a page only when you import it, and for a picture only when your document shows one from the web. Everything else works offline. Documents are ordinary Markdown files underneath, so you can take them anywhere. Documents kept inside the app are deleted if you uninstall it, so save files of anything that matters.
 >
 > SciePad is free and open source under the MIT license.
 
@@ -97,6 +101,7 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 - Visual editor for flowcharts and four other kinds of diagram
 - Tables that take a paste from Excel or Google Sheets
 - Exam papers with marks that add themselves up
+- Import of Word documents, PDFs, and web pages, with formulas you can edit
 - Export to Word with editable equations, PDF, HTML, and Markdown
 - Works offline, with no account
 
