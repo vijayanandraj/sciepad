@@ -205,5 +205,8 @@
     const children = await blocks(preview.childNodes);
     return new D.Document({ styles:{ default:{ document:{ run:{ font:'Calibri', size:22 } } } }, numbering:{ config:numbering }, sections:[{ children }] });
   }
-  root.DocxExport = Object.freeze({ build, toOmml });
+  /* The size of a picture in the document, in pixels: its own, or smaller if it would not fit between the margins of an A4 page. */
+  function fitPage(width, height) { const scale = Math.min(1, 600 / width, 850 / height); return { width:Math.max(1, Math.round(width * scale)), height:Math.max(1, Math.round(height * scale)) }; }
+
+  root.DocxExport = Object.freeze({ build, toOmml, fitPage });
 })(globalThis);

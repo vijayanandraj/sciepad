@@ -55,9 +55,9 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 
 ## Submission options
 
-**Why the app needs `runFullTrust`:**
+**Why the app needs `runFullTrust`** (at most 500 characters):
 
-> SciePad is a Win32 desktop app, built with Tauri (Rust) and Microsoft Edge WebView2, and packaged as MSIX. It needs runFullTrust because it is a classic desktop program, which cannot run in an app container. It uses this only to show its window and to open and save the Markdown, Word, PDF, HTML, and picture files that the user chooses in the standard Windows dialogs or opens from File Explorer. It asks a website for a page only when the user types its address to import it. It does not ask for administrator rights, install services or drivers, or run in the background.
+> SciePad is a Win32 desktop app built with Tauri (Rust) and Microsoft Edge WebView2, packaged as MSIX. It needs runFullTrust because a desktop program cannot run in an app container. It uses this only to show its window and to open and save the Markdown, Word, PDF, HTML, and picture files the user picks in Windows dialogs or File Explorer. It asks a website for a page only when the user types its address. It needs no administrator rights, services, or drivers, and does not run in the background.
 
 **Notes for certification:**
 
@@ -81,7 +81,7 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 >
 > TABLES: Edit them like a small spreadsheet, and paste cells from Excel or Google Sheets.
 >
-> DIAGRAMS: Drag shapes to make flowcharts, sequence, state, class, and entity relationship diagrams.
+> DIAGRAMS: Drag shapes to make flowcharts, swimlanes, mind maps, user journeys, block and architecture diagrams, and agent flows, as well as sequence, state, class, and entity relationship diagrams.
 >
 > EXAM PAPERS: Marks add themselves up, questions number themselves, and working space can be dragged to size.
 >
@@ -98,7 +98,7 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 - Write on the finished page, with tools beside it
 - Formulas, physics equations, and chemical reactions from buttons
 - Drag-and-drop structure editor for molecules
-- Visual editor for flowcharts and four other kinds of diagram
+- Visual editor for eleven kinds of diagram, from flowcharts to mind maps and swimlanes
 - Tables that take a paste from Excel or Google Sheets
 - Exam papers with marks that add themselves up
 - Import of Word documents, PDFs, and web pages, with formulas you can edit

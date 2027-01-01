@@ -21,7 +21,9 @@
   <script src="./assets/dialogs.js"></script>
   <script src="./assets/desktop.js"></script>
   <script src="./assets/diagram-models.js"></script>
+  <script src="./assets/diagram-models-more.js"></script>
   <script src="./assets/diagram-studio.js"></script>
+  <script src="./assets/diagram-kinds.js"></script>
   <script src="./assets/chemfig.js"></script>
   <script src="./assets/math.js"></script>
   <script src="./assets/structure-model.js"></script>
@@ -116,6 +118,12 @@
           <button type="button" data-mermaid-design="class" data-icon="class" title="Design a class diagram">Class</button><button type="button" data-mermaid-template="class" data-icon="code" title="Insert class starter code" aria-label="Insert class starter code"></button>
           <button type="button" data-mermaid-design="state" data-icon="state" title="Design a state diagram">State</button><button type="button" data-mermaid-template="state" data-icon="code" title="Insert state starter code" aria-label="Insert state starter code"></button>
           <button type="button" data-mermaid-design="er" data-icon="er" title="Design a entity relationship diagram">Entity relationship</button><button type="button" data-mermaid-template="er" data-icon="code" title="Insert entity relationship starter code" aria-label="Insert entity relationship starter code"></button>
+          <button type="button" data-mermaid-design="swimlane" data-icon="swimlane" title="Design a swimlane diagram">Swimlanes</button><button type="button" data-mermaid-template="swimlane" data-icon="code" title="Insert swimlane starter code" aria-label="Insert swimlane starter code"></button>
+          <button type="button" data-mermaid-design="mindmap" data-icon="mindmap" title="Design a mind map diagram">Mind map</button><button type="button" data-mermaid-template="mindmap" data-icon="code" title="Insert mind map starter code" aria-label="Insert mind map starter code"></button>
+          <button type="button" data-mermaid-design="journey" data-icon="journey" title="Design an user journey diagram">User journey</button><button type="button" data-mermaid-template="journey" data-icon="code" title="Insert user journey starter code" aria-label="Insert user journey starter code"></button>
+          <button type="button" data-mermaid-design="block" data-icon="block" title="Design a block diagram">Block diagram</button><button type="button" data-mermaid-template="block" data-icon="code" title="Insert block starter code" aria-label="Insert block starter code"></button>
+          <button type="button" data-mermaid-design="architecture" data-icon="architecture" title="Design an architecture diagram">Architecture</button><button type="button" data-mermaid-template="architecture" data-icon="code" title="Insert architecture starter code" aria-label="Insert architecture starter code"></button>
+          <button type="button" data-mermaid-design="agentflow" data-icon="agentflow" title="Design an agent flow diagram">Agent flow</button><button type="button" data-mermaid-template="agentflow" data-icon="code" title="Insert agent flow starter code" aria-label="Insert agent flow starter code"></button>
           <button type="button" data-mermaid-design="gantt" data-icon="gantt" title="Design a gantt diagram">Gantt</button><button type="button" data-mermaid-template="gantt" data-icon="code" title="Insert gantt starter code" aria-label="Insert gantt starter code"></button>
         </div></div>
       </div>
@@ -246,7 +254,9 @@
     function configureMermaid() {
       if (!window.mermaid) return;
       // Mermaid 12 changed its layout engine, look, box width and wrapping. These settings keep diagrams as documents already show them.
-      mermaid.initialize({ startOnLoad:false, suppressErrorRendering:true, securityLevel:'strict', theme:document.body.classList.contains('dark') ? 'dark' : 'default', look:'classic', layout:'dagre', htmlLabels:false, flowchart:{ htmlLabels:false, minNodeWidth:0, wrappingWidth:200 }, state:{ minNodeWidth:0, wrappingWidth:200 }, class:{ hierarchicalNamespaces:false } });
+      mermaid.initialize({ startOnLoad:false, suppressErrorRendering:true, securityLevel:'strict', theme:document.body.classList.contains('dark') ? 'dark' : 'default', look:'classic', layout:'dagre', htmlLabels:false, flowchart:{ htmlLabels:false, minNodeWidth:0, wrappingWidth:200 }, state:{ minNodeWidth:0, wrappingWidth:200 }, class:{ hierarchicalNamespaces:false },
+        // Lanes and mind maps have layouts of their own. A journey is written in SVG text, as HTML text cannot be saved as a picture.
+        swimlane:{ layout:'swimlane' }, mindmap:{ layout:'cose-bilkent' }, journey:{ textPlacement:'tspan' } });
     }
     function readLibrary() { try { const list = JSON.parse(localStorage.getItem(LIBRARY_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch (_) { return []; } }
     function writeLibrary() { localStorage.setItem(LIBRARY_KEY, JSON.stringify(library)); }
@@ -662,15 +672,16 @@
     async function mermaidImageRun(holder) {
       const svg = holder.matches('svg') ? holder : holder.querySelector('svg');
       if (!svg) return null;
-      const markup = svg.outerHTML.includes('xmlns=') ? svg.outerHTML : svg.outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-      const source = new Blob([markup], { type:'image/svg+xml' });
+      // Mermaid gives no size in numbers, and a browser then draws the picture at most 300 by 150. The view box has the real size.
+      const view = svg.viewBox.baseVal, { width, height } = DocxExport.fitPage(view?.width || 600, view?.height || 330), scale = 3, copy = svg.cloneNode(true);
+      copy.setAttribute('width', width * scale); copy.setAttribute('height', height * scale); copy.style.maxWidth = '';
+      const source = new Blob([new XMLSerializer().serializeToString(copy)], { type:'image/svg+xml' });
       const objectUrl = URL.createObjectURL(source);
       try {
         const image = new Image();
         await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = objectUrl; });
-        const width = Math.min(600, image.naturalWidth || 600), height = Math.round(width * ((image.naturalHeight && image.naturalWidth) ? image.naturalHeight / image.naturalWidth : .55));
-        const canvas = document.createElement('canvas'); canvas.width = width * 2; canvas.height = height * 2;
-        const context = canvas.getContext('2d'); context.scale(2, 2); context.fillStyle = '#ffffff'; context.fillRect(0, 0, width, height); context.drawImage(image, 0, 0, width, height);
+        const canvas = document.createElement('canvas'); canvas.width = width * scale; canvas.height = height * scale;
+        const context = canvas.getContext('2d'); context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(image, 0, 0, canvas.width, canvas.height);
         return imageRunFromUrl(canvas.toDataURL('image/png'), width, height);
       } finally { URL.revokeObjectURL(objectUrl); }
     }

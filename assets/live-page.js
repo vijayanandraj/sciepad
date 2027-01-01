@@ -204,7 +204,7 @@
   const reveal = start => { const unit = units.find(unit => unit.start <= start && unit.end >= start); return unit && { unit, place:placeOf(unit) }; };
 
   /* ---------- Things to insert ---------- */
-  const DIAGRAMS = [['flowchart', 'Flowchart'], ['sequence', 'Sequence'], ['class', 'Class diagram'], ['state', 'States'], ['er', 'Data model'], ['gantt', 'Gantt chart']];
+  const DIAGRAMS = [['flowchart', 'Flowchart'], ['sequence', 'Sequence'], ['class', 'Class diagram'], ['state', 'States'], ['er', 'Data model'], ['swimlane', 'Swimlanes'], ['mindmap', 'Mind map'], ['journey', 'User journey'], ['block', 'Block diagram'], ['architecture', 'Architecture'], ['agentflow', 'Agent flow'], ['gantt', 'Gantt chart']];
   const INSERT = [
     ['', [['formula', 'Formula', 'math', 'maths equation fraction latex'], ['physics', 'Physics', 'atom', 'physics formula equation unit value constant'], ['reaction', 'Reaction', 'flask', 'chemistry equation ion chemical'], ['molecule', 'Molecule', 'molecule', 'structure chemistry draw ring benzene'], ['table', 'Table', 'table', 'grid spreadsheet'], ['picture', 'Picture', 'image', 'image photo file'], ['code', 'Code', 'code-block', 'program listing']]],
     ['Diagrams', DIAGRAMS.map(([type, name]) => ['diagram:' + type, name, type, 'diagram chart mermaid'])],
