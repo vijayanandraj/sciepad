@@ -36,3 +36,19 @@ test('the marks on the sample question paper add up to its total', async () => {
   const { read, leaves, outline } = globalThis.MarkdownBlocks, text = await readSample('question-paper');
   assert.equal(outline(leaves(read(text, new Marked(globalThis.MathText.extension)).blocks)).total, Number(text.match(/Total: (\d+) marks/)[1]));
 });
+
+test('every video has its file, picture, steps, and entry for search engines, and they agree', async () => {
+  const script = await readFile(new URL('../site/site.js', import.meta.url), 'utf8'), entries = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].filter(entry => entry['@type'] === 'VideoObject');
+  const shown = [...page.matchAll(/data-video="(\w+)"/g)].map(match => match[1]), timed = [...script.matchAll(/^ {4}(\w+):\{ seconds:([\d.]+), steps:(.*) \},?$/gm)];
+  assert.ok(shown.length > 0); assert.deepEqual(timed.map(match => match[1]).sort(), [...shown].sort()); assert.deepEqual(entries.map(entry => entry.contentUrl), shown.map(name => `https://sciepad.com/media/${name}.mp4`));
+  for (const [, name, seconds, steps] of timed) {
+    const file = await readFile(new URL(`../site/media/${name}.mp4`, import.meta.url)), head = file.indexOf('mvhd'), length = file.readUInt32BE(head + 20) / file.readUInt32BE(head + 16), entry = entries[shown.indexOf(name)];
+    assert.ok(Math.abs(length - seconds) < .6, `${name} lasts ${length}`); assert.ok(Math.abs(Number(entry.duration.match(/^PT(\d+)S$/)[1]) - length) <= 1, name);
+    await access(new URL(entry.thumbnailUrl.replace('https://sciepad.com/', '../site/'), import.meta.url));
+    const starts = [...steps.matchAll(/\[([\d.]+), /g)].map(match => Number(match[1])); assert.ok(starts.every((at, i) => at < length && (!i || at > starts[i - 1])), name);
+  }
+});
+
+test('the number of videos in words is right', () => {
+  const words = ['Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen']; assert.ok(page.includes(`${words[[...page.matchAll(/data-video="/g)].length - 7]} short videos`));
+});
