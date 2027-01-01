@@ -23,7 +23,13 @@ Saving a Markdown file and exporting to Word were tried as well.
 
 ## Waiting for the next version
 
-Nothing yet. Noticed while testing 3.2.0, and not changed:
+| # | Change | What Windows users get | To try in the app |
+| --- | --- | --- | --- |
+| 1 | **Security updates for two libraries**: DOMPurify 3.3.1 to 3.5.3, Mermaid 11.12.0 to 12.4.1 | Safer opening of documents written by others. The diagram types in the menu look as before. A line from a box to itself is smaller, and no longer stops other lines in class, state, and entity relationship diagrams from being selected. Typed by hand: C4, mind map, and block diagrams are drawn a little differently | Draw, edit, and export one diagram of each type to Word |
+
+Mermaid 12 is larger: `mermaid.min.js` grew from 2.7 MB to 5.8 MB, so the package grows too.
+
+Noticed while testing 3.2.0, and not changed:
 
 - The first time someone saves a file, the Save window can open in `C:\Windows\System32`. It should start in Documents.
 

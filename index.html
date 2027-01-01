@@ -224,7 +224,8 @@
     function setSaveStatus(message) { saveStatus.textContent = message; saveStatus.title = message; }
     function configureMermaid() {
       if (!window.mermaid) return;
-      mermaid.initialize({ startOnLoad:false, suppressErrorRendering:true, securityLevel:'strict', theme:document.body.classList.contains('dark') ? 'dark' : 'default', htmlLabels:false, flowchart:{ htmlLabels:false } });
+      // Mermaid 12 changed its layout engine, look, box width and wrapping. These settings keep diagrams as documents already show them.
+      mermaid.initialize({ startOnLoad:false, suppressErrorRendering:true, securityLevel:'strict', theme:document.body.classList.contains('dark') ? 'dark' : 'default', look:'classic', layout:'dagre', htmlLabels:false, flowchart:{ htmlLabels:false, minNodeWidth:0, wrappingWidth:200 }, state:{ minNodeWidth:0, wrappingWidth:200 }, class:{ hierarchicalNamespaces:false } });
     }
     function readLibrary() { try { const list = JSON.parse(localStorage.getItem(LIBRARY_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch (_) { return []; } }
     function writeLibrary() { localStorage.setItem(LIBRARY_KEY, JSON.stringify(library)); }
