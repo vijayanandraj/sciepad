@@ -18,15 +18,13 @@ Built and tried on 1 January 2027. It still has to be uploaded to the Store.
 | 2 | **Redraw a picture** (pull request 10) | Clicking a picture offers to draw it again as a molecule, reaction, or formula, with the picture kept in view | The molecule tools open beside the picture. Drawing was tried in the earlier trial |
 | 3 | **Security updates for two libraries** ([pull request 11](https://github.com/vijayanandraj/sciepad/pull/11)): DOMPurify 3.3.1 to 3.5.3, Mermaid 11.12.0 to 12.4.1 | Safer opening of documents written by others. The diagram types in the menu look as before. A line from a box to itself is smaller, and no longer stops other lines in class, state, and entity relationship diagrams from being selected. Typed by hand: C4, mind map, and block diagrams are drawn a little differently | A flowchart was drawn, saved, and printed. Every type was tried in the earlier trial |
 | 4 | **The first Save window opens in Documents** | It could open in `C:\Windows\System32`, where Windows starts Store apps. After that, Windows opens the folder that was used last | Works, started from Windows as the Start menu does |
+| 5 | **Exports wait for diagrams** | A PDF, Word file, or copied page made while a diagram was open for editing could hold its code instead of the picture. The website gets this fix when it is merged | Works. A PDF and a Word file made with the flowchart open for editing both have the picture |
 
 Saving was tried through the Windows dialogs: Word, Markdown, a diagram as PNG and SVG, and "Save as PDF". All of the files were read back and are complete. The Word file was not opened in Word itself. An earlier trial the same day covered dropping files on the page, drawing by hand, and every type of diagram.
 
 The Store package is 7.4 MB.
 
-Noticed while testing, and not changed. Both are in the shared editor, so the website does the same:
-
-- Choosing "PDF or print" while a diagram is open for editing prints its code instead of the picture. The page draws diagrams again 0.4 seconds after editing ends, and printing does not wait for that. Exporting to Word takes the page at the same moment, so it may be affected too. Click **Done** and wait a moment first.
-- In dark mode, diagrams are printed in their dark colours on white paper.
+Noticed while testing, and not changed: in dark mode, diagrams are printed in their dark colours on white paper. The website does the same.
 
 ## In 3.2.0
 
@@ -70,6 +68,7 @@ Nothing yet.
 > - Import Word documents, PDFs, and web pages, from the File menu or by dropping a file on the page. Formulas and chemical equations can be edited, and exam papers become numbered questions with marks.
 > - Redraw a picture: click a picture of a molecule, reaction, or formula to draw it again as one you can change.
 > - Safer opening of documents written by others, with updated diagram and security libraries.
+> - Diagrams always come out as pictures in PDF and Word files, also while you are editing one.
 > - The first Save window opens in Documents.
 >
 > SciePad asks a website for a page only when you import it. Word and PDF files are read on your device.
