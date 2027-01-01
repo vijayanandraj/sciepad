@@ -210,7 +210,7 @@
     const sharedBanner = document.getElementById('sharedBanner');
     const sharedTitle = document.getElementById('sharedTitle');
     const originalTitle = document.title;
-    let markdownRevision = 0, mermaidTimer = null, scrollFrame = null;
+    let markdownRevision = 0, mermaidTimer = null, drawing = null, scrollFrame = null;
     // library holds metadata only ({ id, name, updatedAt }); each document's content lives under DOC_PREFIX + id.
     let library = [], currentId = null, lastSaved = null;
     // Links open documents to files on disk: id -> { name, path | handle, eol, saved }. 'saved' is the text last read from or written to the file.
@@ -234,6 +234,8 @@
     }
     /* Finishes whatever is open on the page before something else needs the whole document. */
     const settled = action => async (...rest) => { await LivePage.finish(); return action(...rest); };
+    /* For what takes the finished page away with it. Diagrams are drawn a moment after the rest. */
+    const drawn = action => settled(async (...rest) => { await diagramsDrawn(); return action(...rest); });
     function setView(next, { remember = true } = {}) {
       view = next === 'split' && narrow.matches ? 'page' : next; document.body.dataset.view = view; for (const button of document.querySelectorAll('.view-switch button')) button.setAttribute('aria-pressed', String(button.dataset.view === view)); if (remember) try { localStorage.setItem(VIEW_KEY, next); } catch (_) {}
       hideDiagramButton(); LivePage.enable(showsPage()); if (view === 'split') syncPreviewScroll();
@@ -300,7 +302,9 @@
       } catch (error) { preview.textContent = `Markdown rendering error: ${error.message}`; }
       updateStats(markdown); save(markdown); updateTitle(); hideDiagramButton(); scheduleMermaid(revision);
     }
-    function scheduleMermaid(revision) { clearTimeout(mermaidTimer); mermaidTimer = setTimeout(() => renderMermaidBlocks(revision), 400); }
+    function scheduleMermaid(revision) { clearTimeout(mermaidTimer); mermaidTimer = setTimeout(() => drawDiagrams(revision), 400); }
+    function drawDiagrams(revision) { clearTimeout(mermaidTimer); mermaidTimer = null; drawing = Promise.allSettled([drawing, renderMermaidBlocks(revision)]); }
+    async function diagramsDrawn() { do { if (mermaidTimer !== null) drawDiagrams(markdownRevision); await drawing; } while (mermaidTimer !== null); }
     async function renderMermaidBlocks(revision) {
       if (revision !== markdownRevision || !window.mermaid) return;
       const blocks = Array.from(preview.querySelectorAll('pre > code.language-mermaid'));
@@ -719,6 +723,7 @@
       if (mod && !event.altKey && !elsewhere && !event.defaultPrevented && (key === 'z' || key === 'y')) { event.preventDefault(); travel(key === 'y' || event.shiftKey ? 1 : -1); return; }
       if (mod && showsPage() && !elsewhere && !event.defaultPrevented) { if (key === 'b' && !event.shiftKey) { event.preventDefault(); wrap('**'); } if (key === 'i' && !event.shiftKey) { event.preventDefault(); wrap('*'); } if (key === 'k') { event.preventDefault(); if (LivePage.isWriting) insertLink(); } if (key === 'm') { event.preventDefault(); LivePage.insert(event.shiftKey ? 'reaction' : 'formula'); } }
       if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 's') { event.preventDefault(); settled(saveFile)(); }
+      if (mod && !event.shiftKey && !event.altKey && key === 'p') { event.preventDefault(); drawn(exportPdf)(); return; }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'o' && !document.body.classList.contains('shared-view')) { event.preventDefault(); settled(openFile)(); }
     });
     addEventListener('beforeprint', () => { LivePage.finish(); });
@@ -757,7 +762,7 @@
     editor.addEventListener('input', () => change(editor.value, { after:[editor.selectionStart, editor.selectionEnd], group:'typing' })); editor.addEventListener('scroll', syncPreviewScroll, {passive:true});
     editor.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') { event.preventDefault(); wrap('**'); } if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'i') { event.preventDefault(); wrap('*'); } if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'm') { event.preventDefault(); newFormula(event.shiftKey ? 'chemistry' : 'maths'); } if (event.key === 'Tab') { event.preventDefault(); replaceSelection('  '); } });
     themeButton.addEventListener('click', async () => { await LivePage.finish(); const dark = document.body.classList.toggle('dark'); try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (_) {} updateThemeButton(); configureMermaid(); LivePage.reset(); renderMarkdown(); });
-    document.getElementById('clearButton').addEventListener('click', settled(clearDocument)); document.getElementById('pdfButton').addEventListener('click', settled(exportPdf)); docxButton.addEventListener('click', settled(exportDocx)); document.getElementById('copyButton').addEventListener('click', settled(copyHtml));
+    document.getElementById('clearButton').addEventListener('click', settled(clearDocument)); document.getElementById('pdfButton').addEventListener('click', drawn(exportPdf)); docxButton.addEventListener('click', drawn(exportDocx)); document.getElementById('copyButton').addEventListener('click', drawn(copyHtml));
     if (desktop) {
       desktop.onFilesOpened(openWaitingFiles); desktop.onClose(mayClose);
       // The app window only ever shows the editor; web links open in the default browser.
