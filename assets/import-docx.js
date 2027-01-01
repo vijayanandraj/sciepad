@@ -48,7 +48,8 @@
   const WIDE = { hat:'widehat', tilde:'widetilde', vec:'overrightarrow', bar:'overline' }, SCRIPTS = { 'double-struck':'mathbb', script:'mathcal', fraktur:'mathfrak', 'sans-serif':'mathsf', monospace:'mathtt' };
   function symbols(text) {
     let out = ''; for (const raw of text) {
-      const char = /[\u{1d400}-\u{1d7ff}]/u.test(raw) ? raw.normalize('NFKC') : raw;
+      // Letters for maths are ordinary letters in LaTeX. Some of the older ones, such as an italic h, are in a block of their own.
+      const char = /[\u{1d400}-\u{1d7ff}]/u.test(raw) || (/[\u2100-\u214f]/.test(raw) && !SYMBOLS[raw]) ? raw.normalize('NFKC') : raw;
       if (char in LITERAL) out += LITERAL[char]; else if (SYMBOLS[char]) { const name = SYMBOLS[char]; out += '\\' + name + (/[A-Za-z]$/.test(name) ? ' ' : ''); } else out += char;
     }
     return out;

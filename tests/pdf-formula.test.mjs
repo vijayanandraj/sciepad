@@ -24,6 +24,10 @@ test('fractions, roots, powers and limits are rebuilt from where they stand', ()
   assert.equal(PdfFormula.rebuild([at('E=mc', 0, 24, 100, 12, { italic:true }), at('2', 24, 28, 95, 8), at('(3)', 200, 214, 100)]), 'E=mc^{2} \\tag{3}'); assert.equal(PdfFormula.rebuild([at('Λ', 0, 8, 100), at('𝑜', 8, 12, 95, 8), at('𝑚', 8, 14, 103, 8)]), '\\Lambda_{m}^{o}');
 });
 
+test('letters that have a sign of their own are neither lost nor left as they are', () => {
+  assert.equal(PdfFormula.rebuild([at('ℓ', 0, 6, 100), at('= 2𝜋ℎ', 8, 40, 100)]), '\\ell = 2\\pi h'); assert.equal(globalThis.DocxImport.symbols('ℎ𝑥ℝ'), 'hx\\mathbb{R}');
+});
+
 test('nothing is claimed when a part is missing or cannot be explained', () => {
   const quiet = (items, shapes) => PdfFormula.rebuild(items, shapes);
   assert.equal(quiet(QUADRATIC, [BAR]), null, 'a root without its line'); assert.equal(quiet(SUM, []), null, 'a fraction without its bar'); assert.equal(quiet([at('T = 2π', 0, 40, 100), at('g', 60, 66, 100)]), null, 'a gap'); assert.equal(quiet([at('f(x', 0, 20, 100)]), null, 'half a bracket');
