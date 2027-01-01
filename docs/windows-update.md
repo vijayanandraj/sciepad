@@ -16,8 +16,9 @@ Built on 1 January 2027. It has everything in 3.3.0 as well, so Store users go f
 | --- | --- | --- | --- |
 | 1 | **Six more diagrams by drag and drop** | Swimlanes, mind maps, user journeys, block diagrams, architecture diagrams, and agent flows, under Diagrams in the Insert panel and in the Diagram menu. Each has its own shapes, and its own way of dragging | All six were added and drawn. A journey's face was dragged to a new score, and a tool was dropped on a line of an agent flow. The rest of the dragging was tried in a browser |
 | 2 | **Swimlanes and mind maps use their own layouts** | SciePad's settings made Mermaid draw them as plain flowcharts. Mind maps typed by hand spread out around their main idea again | Works, in dark mode |
-| 3 | **User journeys in Word files and PNGs** | A document with one could not be made into pictures, because Mermaid wrote its text as HTML. The empty strip below and beside a journey is gone too | Tried in a browser only: Word and PNG |
+| 3 | **User journeys in Word files and PNGs** | A document with one could not be made into pictures, because Mermaid wrote its text as HTML. The empty strip below and beside a journey is gone too | Works. Saved as Word, PDF, and PNG through the Windows dialogs |
 | 4 | **Smaller repairs in all diagrams** | A quotation mark at the end of a line no longer shows as a code. A box dropped on a line inside a group stays in that group. A change that Mermaid can read but not draw is undone | Tried in a browser only |
+| 5 | **Diagrams in Word files have their real size** | They were at most 8 by 4 cm, whatever their size, and blurred when enlarged. Now they are as large as on the page, up to the width of the text, and three times as sharp | Works. The Word file saved from the app has all six at full size |
 
 What Mermaid does not allow, and the editors avoid: a lane or an agent flow without boxes, a block group without blocks, and a journey section without steps. Each goes when its last part leaves. Mermaid draws the title of a block group behind its blocks, so there is no field for it. A title typed in the code is kept.
 
@@ -84,7 +85,7 @@ Nothing yet.
 > - Import Word documents, PDFs, and web pages, from the File menu or by dropping a file on the page. Formulas and chemical equations can be edited, and exam papers become numbered questions with marks.
 > - Redraw a picture: click a picture of a molecule, reaction, or formula to draw it again as one you can change.
 > - Safer opening of documents written by others, with updated diagram and security libraries.
-> - Diagrams always come out as pictures in PDF and Word files, also while you are editing one.
+> - Diagrams always come out as pictures in PDF and Word files, also while you are editing one. In Word they are now full size and sharp.
 > - The first Save window opens in Documents.
 >
 > SciePad asks a website for a page only when you import it. Word and PDF files are read on your device.
