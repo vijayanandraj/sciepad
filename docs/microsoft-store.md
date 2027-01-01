@@ -122,5 +122,12 @@ equation editor, chemistry editor, exam paper maker, markdown editor, lab report
 | `docs/images/diagram.png` | Drag shapes to make a diagram |
 | `docs/images/table-editor.png` | Edit tables like a small spreadsheet |
 | `docs/images/store-exam.png` | Set an exam paper with marks that add themselves up |
+| `docs/images/store-mindmap.png` | Map out a topic, and move whole branches by dragging |
+| `docs/images/store-swimlanes.png` | Show who does what, and drag a step to hand it over |
+| `docs/images/store-journey.png` | Drag a face up or down to say how a step feels |
+| `docs/images/store-architecture.png` | Drop a service beside another to connect them |
+
+The last four are new and not in the Store yet. 3.4.0 was submitted with the first five;
+add these in a listing update once it is live. That needs no new package.
 
 **Store logo** (1:1, 300 × 300): `src-tauri/store/Assets/Square150x150Logo.scale-200.png`
