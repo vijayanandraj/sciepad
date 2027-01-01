@@ -55,9 +55,9 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 
 ## Submission options
 
-**Why the app needs `runFullTrust`:**
+**Why the app needs `runFullTrust`** (at most 500 characters):
 
-> SciePad is a Win32 desktop app, built with Tauri (Rust) and Microsoft Edge WebView2, and packaged as MSIX. It needs runFullTrust because it is a classic desktop program, which cannot run in an app container. It uses this only to show its window and to open and save the Markdown, Word, PDF, HTML, and picture files that the user chooses in the standard Windows dialogs or opens from File Explorer. It asks a website for a page only when the user types its address to import it. It does not ask for administrator rights, install services or drivers, or run in the background.
+> SciePad is a Win32 desktop app built with Tauri (Rust) and Microsoft Edge WebView2, packaged as MSIX. It needs runFullTrust because a desktop program cannot run in an app container. It uses this only to show its window and to open and save the Markdown, Word, PDF, HTML, and picture files the user picks in Windows dialogs or File Explorer. It asks a website for a page only when the user types its address. It needs no administrator rights, services, or drivers, and does not run in the background.
 
 **Notes for certification:**
 
