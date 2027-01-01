@@ -229,8 +229,7 @@
     const edges = model.edges().map((edge, index) => {
       let els;
       if (model.type === 'flowchart') {
-        if (edge.from === edge.to) els = paths.filter(el => el.id.includes(`${edge.from}-cyclic-special-`) && !used.has(el));
-        else { const start = `L_${edge.from}_${edge.to}_`; els = paths.filter(el => !used.has(el) && (el.dataset.id || el.id).startsWith(start) && /^\d+$/.test((el.dataset.id || el.id).slice(start.length))).sort((a, b) => number(a) - number(b)).slice(0, 1); }
+        const start = `L_${edge.from}_${edge.to}_`; els = paths.filter(el => !used.has(el) && (el.dataset.id || el.id).startsWith(start) && /^\d+$/.test((el.dataset.id || el.id).slice(start.length))).sort((a, b) => number(a) - number(b)).slice(0, 1);
       } else els = ordered.slice(index, index + 1);
       els.forEach(el => used.add(el)); if (!els.length) return null;
       const label = els.map(el => labels.get(el.dataset.id)).find(el => el?.textContent.trim());
@@ -250,7 +249,7 @@
       const near = rows.sort((a, b) => b.y - a.y)[0], top = near ? Math.min(near.y, line.y) : line.y - 8;
       return { index, x:Math.min(line.x, near?.x ?? line.x), y:top, w:Math.max(line.w, near?.w ?? 0), h:Math.max(line.y + line.h - top, 12), parts:[line, near].filter(Boolean) };
     }).filter(Boolean);
-    const captions = [], pieces = all('.loopText').filter(el => el.textContent.trim()), squash = text => text.replace(/[\s[\]\u200b]/g, ''); let at = 0;
+    const captions = [], pieces = all('.loopText, .sectionTitle').filter(el => el.textContent.trim()), squash = text => text.replace(/[\s[\]\u200b]/g, ''); let at = 0;
     S.model.captions().forEach((caption, index) => {
       const want = squash(caption.text); let got = '', area = null; if (!want) return;
       while (at < pieces.length && got.length < want.length) { const b = box(pieces[at]); got += squash(pieces[at++].textContent); area = area ? { x:Math.min(area.x, b.x), y:Math.min(area.y, b.y), w:Math.max(area.w, b.w), h:b.y + b.h - Math.min(area.y, b.y) } : b; }

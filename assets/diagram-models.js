@@ -572,10 +572,9 @@
     return blocks;
   }
 
-  /* Mermaid 11 escapes box labels twice when it draws them as SVG text, so "R&D" shows as "R&amp;D". This undoes one level. */
+  /* Mermaid 12 leaves quotes and numbered characters in its SVG labels as codes, so "#quot;" shows as "&quot;". This turns them into the characters. */
   function repairLabels(svg) {
-    const walker = document.createTreeWalker(svg, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) { const node = walker.currentNode; if (node.data.includes('&') && node.parentElement.closest('.node, .cluster, .statediagram-cluster, .cluster-label')) node.data = node.data.replace(/&#?(\w+);/g, decodeEntity); }
+    for (const word of svg.querySelectorAll('.text-inner-tspan')) if (word.textContent.includes('&')) word.textContent = word.textContent.replace(/&#?(quot|\d+);/g, decodeEntity);
   }
 
   root.DiagramModels = Object.freeze({ parse, findBlocks, repairLabels, SHAPES:Object.keys(SHAPES), ARROWS });

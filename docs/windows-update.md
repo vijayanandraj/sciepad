@@ -27,8 +27,11 @@ Saving a Markdown file and exporting to Word were tried as well.
 | --- | --- | --- | --- |
 | 1 | **Import Word, PDF, and web pages** | Two entries under File, two under Documents, and dropping a .docx or .pdf on the page. Formulas and reactions come in editable, and exam papers as numbered questions with marks. Web pages are fetched by a new command in `src-tauri/src/lib.rs`, without the relay the website uses | The app grows by about 6 MB for the PDF reader. Mention in the Store listing that it can now ask websites for pages |
 | 2 | **Redraw a picture** | Clicking a picture offers to draw it again as a molecule, reaction, or formula, with the picture kept in view | Nothing |
+| 3 | **Security updates for two libraries**: DOMPurify 3.3.1 to 3.5.3, Mermaid 11.12.0 to 12.4.1 | Safer opening of documents written by others. The diagram types in the menu look as before. A line from a box to itself is smaller, and no longer stops other lines in class, state, and entity relationship diagrams from being selected. Typed by hand: C4, mind map, and block diagrams are drawn a little differently | Nothing |
 
-Both were tried in a trial build on 1 January 2027: Word, PDF, and web imports, and redrawing by drag and drop. Saving the exported file through the Windows dialog was not part of that.
+All three were tried together in a trial build on 1 January 2027: Word, PDF, and web imports, redrawing by drag and drop, and drawing and opening every type of diagram. Saving the exported file through the Windows dialog was not part of that.
+
+Mermaid 12 is larger: `mermaid.min.js` grew from 2.7 MB to 5.8 MB, so the package grows too.
 
 Noticed while testing 3.2.0, and not changed:
 
