@@ -2,7 +2,8 @@
    this turns that into Markdown, makes the pictures small enough to keep, and says what to check afterwards. */
 (function (root) {
   'use strict';
-  const LIBRARY = name => new URL(`vendor/${name}`, document.baseURI).href, WORD = /\.(docx|docm|dotx)$/i, PDF = /\.pdf$/i, HTML = /\.(html?|xhtml)$/i, OLD = /\.(doc|dot|rtf|odt|pages)$/i;
+  // On the website a library has its version in its address, which scripts/versions.mjs leaves in the head of the page.
+  const LIBRARY = name => { const version = JSON.parse(document.querySelector('meta[name="late-files"]')?.content || '{}')[name]; return new URL(`vendor/${name}${version ? `?v=${version}` : ''}`, document.baseURI).href; }, WORD = /\.(docx|docm|dotx)$/i, PDF = /\.pdf$/i, HTML = /\.(html?|xhtml)$/i, OLD = /\.(doc|dot|rtf|odt|pages)$/i;
   let app = null; class ImportError extends Error {}
   const known = error => error instanceof ImportError || error instanceof root.DocxImport.ImportError || error instanceof root.PdfImport.ImportError;
   const parsed = html => new DOMParser().parseFromString(html, 'text/html'), nameOf = name => name.replace(/\.[a-z]+$/i, '').trim();

@@ -224,7 +224,7 @@ npm run app:build                                    # build its installer, in s
 npm run app:store                                    # package it for the Microsoft Store; see docs/microsoft-store.md
 ```
 
-The Windows app is built with [Tauri](https://tauri.app). It needs [Node.js](https://nodejs.org), [Rust](https://rustup.rs) (MSVC toolchain), and the Visual Studio C++ Build Tools with a Windows SDK. Cloudflare Pages publishes sciepad.com by running `npm run build:site`, which puts the landing page from `site/` at the top of `public/` and the editor under `public/app/`. The landing page passes older share links on to the editor. Vercel publishes the same site at the earlier addresses, so that people can copy their documents from there.
+The Windows app is built with [Tauri](https://tauri.app). It needs [Node.js](https://nodejs.org), [Rust](https://rustup.rs) (MSVC toolchain), and the Visual Studio C++ Build Tools with a Windows SDK. Cloudflare Pages publishes sciepad.com by running `npm run build:site`, which puts the landing page from `site/` at the top of `public/` and the editor under `public/app/`. It also puts a version behind the address of each script and style, so that browsers load what a release changed and keep the rest. The landing page passes older share links on to the editor. Vercel publishes the same site at the earlier addresses, so that people can copy their documents from there.
 
 The app identifier and the browser storage names still say "offline-markdown-editor". That is deliberate: changing them would leave people's existing documents behind.
 
