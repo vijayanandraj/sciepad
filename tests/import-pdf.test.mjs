@@ -5,6 +5,10 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import '../assets/math.js';
 import '../assets/tables.js';
 import '../assets/import-html.js';
+import '../assets/import-docx.js';
+import '../assets/import-chemistry.js';
+import '../assets/pdf-grid.js';
+import '../assets/pdf-formula.js';
 import '../assets/import-pdf.js';
 
 const { window } = new JSDOM(''), { PdfImport, HtmlImport } = globalThis;
@@ -57,9 +61,9 @@ test('running headers and page numbers go, but text at the edge of a page stays'
   const sheet = n => page([at(50, 30, `My report, chapter ${n}`), ...lines(50, 64, 56, 94, 'goes on without a stop'), at(290, 770, `${n}`)]), out = markdown([sheet(1), sheet(2), sheet(3)]); assert.doesNotMatch(out, /My report|\d/); assert.equal(out.split('goes on without a stop').length, 4); assert.equal(out.split('\n\n').length, 1, 'a sentence goes on across pages');
 });
 
-test('formulas and drawings are cut out as pictures', () => {
-  const shape = (x0, y0, x1, y1) => ({ kind:'shape', x0, y0, x1, y1 }), { html, crops } = PdfImport.arrange([page([...lines(50, 100, 3), at(250, 150, 'E=mc', { math:true }), at(270, 146, '2', { math:true, size:7 }), ...lines(50, 180, 3), at(150, 300, 'label'), ...lines(50, 420, 3)], [shape(100, 250, 200, 350), shape(120, 260, 220, 300), shape(110, 300, 240, 340), shape(130, 250, 260, 360)])]);
-  assert.equal(crops.length, 2); assert.match(html, /alt="Formula"/); assert.doesNotMatch(html, /E=mc|label/); assert.ok(crops[1].x0 <= 100 && crops[1].x1 >= 260 && crops[1].y0 <= 250 && crops[1].y1 >= 360); assert.ok(html.indexOf('picture:0') < html.indexOf('picture:1'));
+test('formulas are rebuilt, and drawings are cut out as pictures', () => {
+  const shape = (x0, y0, x1, y1) => ({ kind:'shape', x0, y0, x1, y1 }), { html, crops } = PdfImport.arrange([page([...lines(50, 100, 3), at(250, 150, 'E=mc', { math:true, italic:true }), at(270, 146, '2', { math:true, size:7 }), ...lines(50, 180, 3), at(150, 300, 'label'), ...lines(50, 420, 3)], [shape(100, 250, 200, 350), shape(120, 260, 220, 300), shape(110, 300, 240, 340), shape(130, 250, 260, 360)])]);
+  assert.equal(crops.length, 1); assert.match(html, /data-tex="E=mc\^\{2\}" data-display/); assert.doesNotMatch(html, /label/); assert.ok(crops[0].x0 <= 100 && crops[0].x1 >= 260 && crops[0].y0 <= 250 && crops[0].y1 >= 360);
 });
 
 test('code keeps its lines and indents', () => { assert.equal(markdown([page([...lines(50, 100, 3), at(60, 160, 'for x in y:', { mono:true }), at(80, 172, 'print(x)', { mono:true })])]).split('\n\n').at(-1), '```\nfor x in y:\n    print(x)\n```\n'); });

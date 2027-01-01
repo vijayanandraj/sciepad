@@ -163,6 +163,8 @@
   function readFormulas(document) {
     const wrapper = '.katex-display, .MathJax_Display, mjx-container[display="true"], .mwe-math-element-block, .ltx_equation, .ltx_eqn_cell, .math-display';
     const clean = tex => { let text = tex.trim(); const whole = /^\{\\(display|text|script)style\s*([\s\S]*)\}$/.exec(text); if (whole) text = whole[2].trim(); return text.replace(/^%\s*\n/, '').replace(/%\n\s*/g, ''); };
+    // Wikipedia puts the charge of an ion over the number before it: two blocks in one. The number comes first in a formula.
+    for (const pair of document.querySelectorAll('.template-chem2-su')) { const [high, low] = [...pair.children].map(part => part.textContent.trim()), make = (name, text) => Object.assign(document.createElement(name), { textContent:text }); if (high !== undefined && low !== undefined) pair.replaceWith(...(low ? [make('sub', low)] : []), ...(high ? [make('sup', high)] : [])); }
     for (const script of document.querySelectorAll('script[type^="math/tex"]')) { const near = script.previousElementSibling; if (near?.matches('.MathJax, .MathJax_Display, .MathJax_Preview, .MathJax_SVG, .MathJax_CHTML')) near.remove(); script.replaceWith(made(document, clean(script.textContent), /mode=display/.test(script.type))); }
     for (const math of document.querySelectorAll('math')) {
       const tex = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent || sourceOf(math) || math.getAttribute('alttext') || root.DocxImport?.mathmlToLatex(math); if (!tex) continue;

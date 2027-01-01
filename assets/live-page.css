@@ -25,6 +25,9 @@ li > .live { margin:0; } li > .live::before { left:-36px; } li:has(> p) > .live 
 .live-formula [data-part].chosen { background:color-mix(in srgb, var(--accent) 22%, transparent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
 
 /* Structures, diagrams and tables, edited where they stand */
+/* A picture stays in view above the drawing that is made of it, as large as there is room for. */
+.redraw-source { position:sticky; top:0; z-index:4; padding:8px; border:1px solid var(--border); border-radius:8px; background:#fff; box-shadow:0 6px 18px rgba(0,0,0,.14); } .redraw-source img, img.redraw-source { display:block; box-sizing:border-box; width:100%; max-height:34vh !important; object-fit:contain; }
+.panel-tiles.panel-redraw { grid-template-columns:1fr; padding:0 16px 14px; } .panel-tool > .panel-plain { display:flex; align-items:center; gap:8px; margin:0 16px 16px; } .panel-tool > .panel-replace { margin:14px 16px 4px; }
 .live-stage { margin:1em 0; font-family:"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.4; }
 .live-stage.drawing { height:min(400px, 52vh); border:2px solid var(--accent); border-radius:8px; overflow:hidden; } .live-stage.drawing .stage, .live-stage.drawing .studio-canvas { width:100%; height:100%; }
 .live-stage.table .table-scroll { min-height:0; padding:4px 0 6px; } .live-stage.table .table-grid { font:16px/1.45 var(--page-font); }
@@ -78,6 +81,7 @@ body:not([data-view="page"]) .panel { display:none; }
 
 @media (max-width:900px) {
   .panel { border-left:0; border-top:1px solid var(--border); max-height:44vh; box-shadow:0 -8px 24px rgba(0,0,0,.12); } body:not(.live-busy):not(.sheet-open) .panel { display:none; }
+  .redraw-source img, img.redraw-source { max-height:24vh !important; }
   .live-busy .panel-outline, .live-busy .panel-count { display:none; } .live-add { display:none; } .live-stage.drawing { height:min(300px, 38vh); }
   .panel-tiles { grid-template-columns:repeat(auto-fill, minmax(136px, 1fr)); } .panel-style { grid-template-columns:repeat(4, auto); } .panel-part { padding:11px 14px; } .panel .structure-parts { grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); } .panel .studio-shapes { grid-template-columns:repeat(auto-fill, minmax(74px, 1fr)); }
 }

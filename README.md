@@ -29,6 +29,7 @@ Export to **PDF**, or to **Word** with equations that can still be edited there.
 | --- | --- |
 | Click any text | Write there; **Enter** starts a new paragraph or list item |
 | Click a formula, molecule, table, or diagram | Change it where it stands, with its tools beside the page |
+| Click a picture | Redraw what it shows as a molecule, reaction, or formula you can edit |
 | Press **/** on an empty line, or **+** beside a block | A list of everything you can insert |
 | Press **Esc**, then the arrow keys | Move between blocks; Enter opens one, Del removes it |
 | **Ctrl+Z** and **Ctrl+Y** | Undo and redo every change, including drawings and Clear |
@@ -163,9 +164,11 @@ Choose **File > Import Word or PDF** or **File > Import a web page**, or drop a 
 
 | From | What comes across |
 | --- | --- |
-| **Word** (.docx) | Headings, lists, tables, pictures, links, footnotes, and page breaks. Word equations become formulas you can edit. Left out: charts and shapes drawn in Word, comments, and equations from the old equation editor |
-| **PDF** | Text in reading order, also from two columns, with headings, lists, tables, links, and code worked out from the layout. Formulas and figures become pictures, because a PDF does not say how they were made. Scanned pages have no text to read |
+| **Word** (.docx) | Headings, lists, tables, pictures, links, footnotes, and page breaks. Word equations become formulas you can edit, and so do chemical formulas typed as text. Left out: charts and shapes drawn in Word, comments, and equations from the old equation editor |
+| **PDF** | Text in reading order, also from two columns, with headings, lists, tables, links, and code worked out from the layout. Formulas, chemical formulas, and reactions are rebuilt so that you can edit them; one that cannot be rebuilt with certainty becomes a picture. An exam paper laid out as a table becomes numbered questions with their marks. Figures, and molecules stored as pictures, stay pictures, but you can redraw them as below. Scanned pages have no text to read |
 | **Web page** | The article without menus and advertising, with its pictures, tables, code, and formulas. Made for articles, documentation, Wikipedia, and arXiv; links to PDF and Word files and shared Google Docs work too |
+
+**To make a picture of a molecule or formula editable,** click it and choose **Redraw as a molecule**, **Write as a reaction**, or **Write as a formula**. The picture stays in view while you draw, also when the drawing fills the window, and your version goes under it. A picture with several molecules can be redrawn one at a time. Tick **Take the picture away when done** to replace it.
 
 Some websites refuse to be read, and some need you to sign in. Copy such a page in your browser and paste it into the same window.
 
@@ -208,6 +211,7 @@ Then open `index.html`, or run `npm run serve`, which importing PDFs and web pag
 | `assets/docx-export.js` | Word export |
 | `assets/importer.js` | Importing: the windows, fetching, and fitting pictures into storage |
 | `assets/import-docx.js`, `import-pdf.js`, `import-html.js` | Reading Word files, PDFs, and web pages, and writing them as Markdown |
+| `assets/pdf-grid.js`, `pdf-formula.js`, `import-chemistry.js` | Tables and exam papers in PDFs, rebuilding formulas from them, and finding chemical formulas in any text |
 | `functions/api/page.js` | The relay that fetches a web page for the website, run by Cloudflare Pages |
 | `src-tauri/` | The Windows app |
 | `site/` | The landing page, a page about each main use, the videos, and the sample documents. The build lists every page in `sitemap.xml` |

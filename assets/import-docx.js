@@ -316,5 +316,5 @@
     if (left.comments) warnings.push('Comments were left out.'); if (left.changes) warnings.push('Tracked changes were accepted.');
     return { title:(kid(core, 'title')?.textContent || '').trim(), html, pictures:pictures.map(item => item.blob), warnings };
   }
-  root.DocxImport = Object.freeze({ read, toLatex, mathmlToLatex, unzip, ImportError });
+  root.DocxImport = Object.freeze({ read, symbols, toLatex, mathmlToLatex, unzip, ImportError });
 })(globalThis);

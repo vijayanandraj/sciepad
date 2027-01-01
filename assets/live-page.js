@@ -60,6 +60,7 @@
   function placeOf(unit) { const entry = drawn.find(entry => entry.block === unit.block); if (!entry) return null; let step = 0; return unit.path.length ? descend(entry, { item:() => unit.path[step], child:() => unit.path[step += 1, step++] }) : { unit, nodes:entry.nodes }; }
   const boxOf = nodes => { if (!nodes?.length) return null; const range = document.createRange(); range.setStartBefore(nodes[0]); range.setEndAfter(nodes.at(-1)); return range.getBoundingClientRect(); };
   const unitAt = offset => units.find(unit => offset >= unit.start && offset <= unit.end) || units.find(unit => unit.start > offset) || units.at(-1);
+  const pictureOf = unit => unit && /^(text|html)$/.test(unit.kind) ? B.pictureIn(unit.text) : null;
   const isText = unit => !B.isObject(unit) && unit.kind !== 'rule';
 
   /* The place in the source that a point in the drawn text stands for. */
@@ -193,8 +194,8 @@
     const view = scroller.getBoundingClientRect(); return [...units].reverse().find(unit => { const box = boxOf(placeOf(unit)?.nodes); return box && box.top < view.bottom - 60; }) || units.at(-1) || null;
   }
   /* Adds Markdown as a block of its own after a unit, and returns where it starts. */
-  async function addBlock(source, { group = null, outside = false } = {}) {
-    let spot = placeForNew(); const blank = spot?.blank;
+  async function addBlock(source, { group = null, outside = false, after = null } = {}) {
+    let spot = after || placeForNew(); const blank = spot?.blank;
     if (blank) { const { start, indent } = active; active.host.remove(); active = null; const all = app.text(), text = B.toSource(source, indent); app.change(all.slice(0, start) + text + all.slice(start), { group, after:[start, start + text.length] }); return start; }
     const from = spot?.start; await finish(); spot = units.find(unit => unit.start === from) || spot; const all = app.text(); if (!spot) { app.change(source + (all.trim() ? '\n\n' + all : ''), { group }); return 0; }
     // In an exam paper a new thing belongs to its question. A plain list is left alone, and it goes after the list.
@@ -255,21 +256,21 @@
   const unitsNow = () => B.leaves(B.read(app.text(), root.marked).blocks);
   function drawnFormula(formula) { const unit = units.find(unit => formula.start >= unit.start && formula.start <= unit.end), place = unit && placeOf(unit); if (!place) return null; const list = place.nodes.flatMap(node => node.nodeType !== Node.ELEMENT_NODE ? [] : [...(node.matches('.math') ? [node] : []), ...node.querySelectorAll('.math')]), here = root.MathText.find(app.text()).filter(item => item.start >= unit.start && item.start < unit.end), index = here.findIndex(item => item.start === formula.start); return list[index]?.dataset.tex === formula.tex ? list[index] : list.find(el => el.dataset.tex === formula.tex) || null; }
 
-  function openFormula(formula, { kind, draw = root.StructureEditor.canEdit(formula.tex), fresh = false, group } = {}) {
+  function openFormula(formula, { kind, draw = root.StructureEditor.canEdit(formula.tex), fresh = false, group, picture = null } = {}) {
     const el = drawnFormula(formula); if (!el) { app.status('Edit this formula in the source'); return; } const tex = fresh ? '' : formula.tex, { indent } = formula; let { display } = formula, previous = formula;
     const written = value => root.MathText.write(value, display, { indent, previous }), problem = 'Leave out $ signs (write \\$ for a dollar) and blank lines.';
     const put = value => { const source = written(value || SQUARE); if (source === null) return problem; now.write(source); now.empty = !value; return ''; }, empty = fresh;
     if (draw) {
-      const now_ = begin(formula.start, formula.end, { title:'Molecule', name:'molecule', group, full:() => root.StructureEditor.expand(), close:() => { root.StructureEditor.unmount(); if (now_.empty) abandon(now_); } }); var now = now_; now.empty = empty; showPanel(); const stage = stageAt(el, 'drawing'); if (root.StructureEditor.mount({ tex, stage, tray:panel.querySelector('.panel-tool'), onChange:put, onDone:() => finish() })) { keepInView(stage); return; } stage.remove(); el.hidden = false; el.classList.remove('live-hidden');
+      const now_ = begin(formula.start, formula.end, { title:'Molecule', name:'molecule', group, full:() => root.StructureEditor.expand(), close:() => { root.StructureEditor.unmount(); if (now_.empty) abandon(now_); } }); var now = now_; now.empty = empty; showPanel(); const stage = stageAt(el, 'drawing'); if (root.StructureEditor.mount({ tex, stage, tray:panel.querySelector('.panel-tool'), picture:picture?.source, onChange:put, onDone:() => finish() })) { if (picture) pinPicture(now, picture); keepInView(stage); return; } stage.remove(); el.hidden = false; el.classList.remove('live-hidden');
     }
     now = begin(formula.start, formula.end, { title:kind === 'chemistry' || (!kind && root.MathText.isChemistry(tex)) ? 'Formula or reaction' : 'Formula', name:'math', group, undo:by => root.MathEditor.travel(by), close:() => { root.MathEditor.unmount(); if (now.empty) abandon(now); } }); now.empty = empty; now.el = el; const entry = entryOf(el); entry.dirty = true; el.classList.add('live-formula'); showPanel();
-    const redraw = value => { const view = root.MathEditor.view(); el.classList.toggle('waiting', !value.trim()); if (!value.trim()) { el.textContent = kind === 'chemistry' ? 'Your formula or reaction' : 'Your formula'; return; } if (view) { try { el.innerHTML = root.katex.renderToString(view.tex, { displayMode:display, strict:'ignore', throwOnError:true, trust:({ command }) => command === '\\htmlData', maxSize:40, maxExpand:1000 }); el.querySelector(`[data-part="${view.part}"]`)?.classList.add('chosen'); return; } catch (_) { /* half-typed: drawn below with the mistake in red */ } } root.MathText.draw(el, value, display); };
+    const show = value => { const view = root.MathEditor.view(); el.classList.toggle('waiting', !value.trim()); if (!value.trim()) { el.textContent = kind === 'chemistry' ? 'Your formula or reaction' : 'Your formula'; return; } if (view) { try { el.innerHTML = root.katex.renderToString(view.tex, { displayMode:display, strict:'ignore', throwOnError:true, trust:({ command }) => command === '\\htmlData', maxSize:40, maxExpand:1000 }); el.querySelector(`[data-part="${view.part}"]`)?.classList.add('chosen'); return; } catch (_) { /* half-typed: drawn below with the mistake in red */ } } root.MathText.draw(el, value, display); };
     let value = tex; const placeRow = h('label', { class:'panel-check' }, h('input', { type:'checkbox', checked:display, onchange:event => { display = event.target.checked; const old = previous; previous = null; const source = written(value || SQUARE); if (source === null) { event.target.checked = display = !display; previous = old; return; }
       const unit = units.find(unit => formula.start >= unit.start && formula.start <= unit.end), all = app.text();
       if (display && unit && isText(unit) && all.slice(now.start, now.end) === now.last) { // the sentence it was in is parted around it
         const gap = '\n\n' + unit.indent, left = all.slice(0, now.start).replace(/[ \t]+$/, ''), right = all.slice(now.end).replace(/^[ \t]+/, ''), lead = now.start > unit.start && left.length > unit.start ? gap : ''; app.change((lead ? left : all.slice(0, now.start)) + lead + source + (right && !right.startsWith('\n') ? gap : '') + right, { group:now.group, quiet:true }); now.start = (lead ? left.length : now.start) + lead.length; now.last = source; now.end = now.start + source.length;
       } else now.write(source); finish().then(() => { const again = root.MathText.find(app.text()).find(item => item.start >= now.start - 2 && item.tex === (value || SQUARE)); if (again) openFormula(again, { kind, group:now.group, fresh:!value }); }); } }), 'On a line of its own');
-    root.MathEditor.mount({ host:panel.querySelector('.panel-tool'), tex, kind, display, onChange:next => { value = next; const wrong = put(next); redraw(next); return wrong; }, onPart:() => redraw(value), onDone:() => finish() }); if (!unitsNow().some(unit => unit.kind === 'table' && unit.start <= formula.start && unit.end >= formula.end)) panel.querySelector('.panel-tool').append(placeRow); redraw(tex); keepInView(el);
+    root.MathEditor.mount({ host:panel.querySelector('.panel-tool'), tex, kind, display, onChange:next => { value = next; const wrong = put(next); show(next); return wrong; }, onPart:() => show(value), onDone:() => finish() }); if (!unitsNow().some(unit => unit.kind === 'table' && unit.start <= formula.start && unit.end >= formula.end)) panel.querySelector('.panel-tool').append(placeRow); if (picture) pinPicture(now, picture); show(tex); keepInView(el);
   }
   function openTable(table, { group, fresh = false, cell = null } = {}) {
     const unit = units.find(unit => table.start >= unit.start && table.start <= unit.end), place = unit && placeOf(unit), el = place?.nodes.flatMap(node => node.nodeType !== Node.ELEMENT_NODE ? [] : node.matches('table') ? [node] : [...node.querySelectorAll('table')])[0]; if (!el) return;
@@ -280,6 +281,26 @@
     const unit = units.find(unit => block.bodyStart >= unit.start && block.bodyStart <= unit.end + 1), place = unit && placeOf(unit), el = place?.nodes.flatMap(node => node.nodeType !== Node.ELEMENT_NODE ? [] : node.matches('.mermaid, .mermaid-error, pre') ? [node] : [...node.querySelectorAll('.mermaid, .mermaid-error, pre')])[0]; if (!el) return;
     const now = begin(block.bodyStart, block.bodyEnd, { title:'Diagram', name:'diagram', group, full:() => root.DiagramStudio.expand(), close:() => root.DiagramStudio.unmount() }); showPanel(); const stage = stageAt(el, 'drawing');
     root.DiagramStudio.mount({ source:block.source.replace(/\s+$/, ''), stage, tray:panel.querySelector('.panel-tool'), onChange:text => now.write(text.split('\n').map(line => line ? block.indent + line : line).join('\n') + '\n'), onDone:() => finish() }); keepInView(stage);
+  }
+  /* A picture on lines of its own. What it shows can be drawn again, as something that can be edited. */
+  function openPicture(unit) {
+    const el = placeOf(unit)?.nodes.find(node => node.nodeType === Node.ELEMENT_NODE); if (!el) return; const { start } = unit; begin(unit.start, unit.end, { title:'Picture', name:'image' }); entryOf(el).dirty = true; el.classList.add('live-focus'); showPanel();
+    panel.querySelector('.panel-tool').append(h('p', { class:'panel-tip' }, 'Does it show a molecule or a formula? Draw it again here, and it can be edited. The picture stays in view while you do.'),
+      h('div', { class:'panel-tiles panel-redraw' }, button('Redraw as a molecule', 'molecule', () => redraw(start, 'molecule')), button('Write as a reaction', 'flask', () => redraw(start, 'reaction')), button('Write as a formula', 'math', () => redraw(start, 'formula'))),
+      button('Edit as text', 'pencil', async () => { await finish(); const now = units.find(unit => unit.start === start); if (now) startText(now); }, { class:'panel-plain', title:'Change its description, address, or size' })); keepInView(el);
+  }
+  async function redraw(start, what) {
+    await finish(); const picture = units.find(unit => unit.start === start && pictureOf(unit)); if (!picture) return; let after = picture;
+    // A picture may show several things. Each goes after those that were made before it.
+    for (let i = units.indexOf(picture) + 1; units[i]?.kind === 'math' && root.MathText.isChemistry(units[i].tex) === (what !== 'formula') && units[i].path.slice(0, -1).join() === picture.path.slice(0, -1).join(); i++) after = units[i];
+    const group = 'tool-' + ++sessions, at = await addBlock(`$$\n${SQUARE}\n$$`, { group, after }), formula = root.MathText.find(app.text()).find(item => item.start >= at - 1 && item.tex === SQUARE); if (!formula) return;
+    openFormula(formula, { kind:what === 'formula' ? 'maths' : 'chemistry', draw:what === 'molecule', fresh:true, group, picture:{ start, source:pictureOf(picture), el:placeOf(units.find(unit => unit.start === start))?.nodes.find(node => node.nodeType === Node.ELEMENT_NODE) } });
+  }
+  /* Keeps the picture in view while it is redrawn, and offers to take it away afterwards. */
+  function pinPicture(now, { start, el }) {
+    if (!el) return; entryOf(el).dirty = true; el.classList.add('redraw-source'); let gone = false;
+    panel.querySelector('.panel-tool').prepend(h('label', { class:'panel-check panel-replace' }, h('input', { type:'checkbox', onchange:event => { gone = event.target.checked; } }), 'Take the picture away when done'));
+    now.after = () => { if (now.empty) return; const old = units.find(unit => unit.start === start && pictureOf(unit)); if (gone && old) { removeUnit(old); app.status('The picture was replaced. Undo brings it back.'); } else app.status('Added under the picture. Click the picture to redraw another part of it.'); };
   }
   const CM = { cm:1, mm:.1, in:2.54, pt:.03528, em:.42 };
   function openLayout(unit) {
@@ -294,9 +315,9 @@
   function finish() {
     if (closing) return closing; closeMenu(); if (!active && !tool) { blurUnit(); return Promise.resolve(); }
     if (active) { anchor = active.start; endText(); app.pause(); app.render(); return Promise.resolve(); }
-    const now = tool, done = () => { anchor = now.start; tool = null; closing = null; app.pause(); app.render(); }, wait = now.close(); if (wait?.then) return closing = wait.then(done, error => { console.error('Live page:', error); done(); }); done(); return Promise.resolve();
+    const now = tool, done = () => { anchor = now.start; tool = null; closing = null; app.pause(); app.render(); now.after?.(); }, wait = now.close(); if (wait?.then) return closing = wait.then(done, error => { console.error('Live page:', error); done(); }); done(); return Promise.resolve();
   }
-  async function removeOpen() { const { start } = tool; if (tool.empty) { await finish(); return; } await finish(); const unit = units.find(unit => start >= unit.start && start <= unit.end + 1); if (!unit) return; if (isText(unit)) { const formula = root.MathText.find(app.text()).find(item => item.start === start), all = app.text(); if (formula) app.change(all.slice(0, formula.start).replace(/ $/, '') + all.slice(formula.end)); return; } removeUnit(unit); }
+  async function removeOpen() { const { start } = tool; if (tool.empty) { await finish(); return; } await finish(); const unit = units.find(unit => start >= unit.start && start <= unit.end + 1); if (!unit) return; if (isText(unit) && !pictureOf(unit)) { const formula = root.MathText.find(app.text()).find(item => item.start === start), all = app.text(); if (formula) app.change(all.slice(0, formula.start).replace(/ $/, '') + all.slice(formula.end)); return; } removeUnit(unit); }
   function removeUnit(unit) { const cut = without(unit); app.change(cut.text, { after:[cut.at, cut.at] }); anchor = cut.at; }
 
   /* ---------- The mouse ---------- */
@@ -308,7 +329,7 @@
     if (table) { const found = root.MarkdownTables.find(all).filter(inside)[nth(table, 'table')]; if (found) { const cell = element.closest('td, th'), skip = table.tHead && !table.tHead.textContent.trim() ? 1 : 0; return { start:found.start, open:'table', cell:cell && [Math.max(0, cell.parentElement.rowIndex - skip), cell.cellIndex] }; } }
     if (formulas) { const list = root.MathText.find(all).filter(item => item.start >= unit.start && item.start < unit.end), found = list[nth(formulas, '.math')]; if (found?.tex === formulas.dataset.tex) { const box = formulas.getBoundingClientRect(); return { start:found.start, open:'formula', x:event.clientX - box.left, y:event.clientY - box.top }; } }
     if (diagram) { const found = root.DiagramModels.findBlocks(all).filter(item => item.bodyStart >= unit.start && item.bodyStart <= unit.end + 1)[nth(diagram, '.mermaid, .mermaid-error')]; if (found) return { start:found.bodyStart, open:'diagram' }; }
-    if (/^(space|break)$/.test(unit.kind)) return { start:unit.start, open:'layout' }; if (!isText(unit)) return { start:unit.start, open:'focus' }; const point = pointAt(event.clientX, event.clientY), at = point && place.nodes.some(node => node === point[0] || node.contains(point[0])) ? sourceAt(place, ...point) : unit.end; return { start:unit.start, at };
+    if (/^(space|break)$/.test(unit.kind)) return { start:unit.start, open:'layout' }; if (pictureOf(unit)) return { start:unit.start, open:'picture' }; if (!isText(unit)) return { start:unit.start, open:'focus' }; const point = pointAt(event.clientX, event.clientY), at = point && place.nodes.some(node => node === point[0] || node.contains(point[0])) ? sourceAt(place, ...point) : unit.end; return { start:unit.start, at };
   }
   function nearest(y) { let best = null, gap = Infinity; for (const unit of units) { const place = placeOf(unit), box = boxOf(place?.nodes); if (!box) continue; const off = y < box.top ? box.top - y : y > box.bottom ? y - box.bottom : 0; if (off < gap) { gap = off; best = place; } } return best; }
   function openGoal(goal) {
@@ -316,7 +337,7 @@
     if (goal.open === 'table') { const found = root.MarkdownTables.find(all).find(item => item.start === start); if (found) openTable(found, { cell:goal.cell }); return; }
     if (goal.open === 'formula') { const found = root.MathText.find(all).find(item => item.start === start); if (found) openFormula(found); if (goal.x !== undefined && tool?.el) { const box = tool.el.getBoundingClientRect(), part = document.elementFromPoint(box.left + goal.x, box.top + goal.y)?.closest('[data-part]'); if (part) root.MathEditor.choose(Number(part.dataset.part)); } return; }
     if (goal.open === 'diagram') { const found = root.DiagramModels.findBlocks(all).find(item => item.bodyStart === start); if (found) openDiagram(found); return; }
-    const unit = units.find(unit => unit.start === start) || unitAt(start); if (!unit) return; if (goal.open === 'layout') openLayout(unit); else if (goal.open === 'focus') focusUnit(unit); else startText(unit, goal.at, goal.to ?? goal.at);
+    const unit = units.find(unit => unit.start === start) || unitAt(start); if (!unit) return; if (goal.open === 'layout') openLayout(unit); else if (goal.open === 'picture') openPicture(unit); else if (goal.open === 'focus') focusUnit(unit); else startText(unit, goal.at, goal.to ?? goal.at);
   }
   async function clicked(event) {
     if (!on || event.button) return; const { target } = event, link = target.closest('a[href]'); if (link) { event.preventDefault(); if (event.ctrlKey || event.metaKey) { event.stopPropagation(); app.openLink(link); return; } }
@@ -341,7 +362,7 @@
   }
   function goalFor(unit) {
     if (unit.kind === 'math') return { start:root.MathText.find(app.text()).find(item => item.start >= unit.start && item.start < unit.end)?.start, open:'formula' }; if (unit.kind === 'table') return { start:root.MarkdownTables.find(app.text()).find(item => item.start >= unit.start && item.start < unit.end)?.start, open:'table' };
-    if (unit.kind === 'diagram') return { start:root.DiagramModels.findBlocks(app.text()).find(item => item.bodyStart >= unit.start && item.bodyStart < unit.end)?.bodyStart, open:'diagram' }; if (/^(space|break)$/.test(unit.kind)) return { start:unit.start, open:'layout' }; return { start:unit.start, at:unit.end };
+    if (unit.kind === 'diagram') return { start:root.DiagramModels.findBlocks(app.text()).find(item => item.bodyStart >= unit.start && item.bodyStart < unit.end)?.bodyStart, open:'diagram' }; if (/^(space|break)$/.test(unit.kind)) return { start:unit.start, open:'layout' }; if (pictureOf(unit)) return { start:unit.start, open:'picture' }; return { start:unit.start, at:unit.end };
   }
   function removeRange(range, instead = '') {
     const all = app.text(), everything = range.startContainer === page && range.endContainer === page && range.startOffset === 0 && range.endOffset >= page.childNodes.length; if (everything) { app.change(instead, { after:[instead.length, instead.length] }); if (units.length) startText(units[0], units[0].end); else addAtEnd(); return; }
