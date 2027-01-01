@@ -5,12 +5,27 @@ The website and the Windows app share one editor: `index.html`, `assets/`, and `
 | | Version | Built from |
 | --- | --- | --- |
 | Website | Always the latest | `main` |
-| Microsoft Store | 3.2.0 | `43591f6`, 29 December 2026. 3.3.0 is built and waits to be uploaded |
+| Microsoft Store | 3.2.0 | `43591f6`, 29 December 2026. 3.4.0 takes the place of 3.3.0, which was built but not uploaded |
 | Installer on GitHub | 3.1.0 | `v3.1.0`, 24 December 2026 |
+
+## In 3.4.0
+
+Built on 1 January 2027. It has everything in 3.3.0 as well, so Store users go from 3.2.0 straight to this version.
+
+| # | Change | What Windows users get | Result in the app |
+| --- | --- | --- | --- |
+| 1 | **Six more diagrams by drag and drop** | Swimlanes, mind maps, user journeys, block diagrams, architecture diagrams, and agent flows, under Diagrams in the Insert panel and in the Diagram menu. Each has its own shapes, and its own way of dragging | All six were added and drawn. A journey's face was dragged to a new score, and a tool was dropped on a line of an agent flow. The rest of the dragging was tried in a browser |
+| 2 | **Swimlanes and mind maps use their own layouts** | SciePad's settings made Mermaid draw them as plain flowcharts. Mind maps typed by hand spread out around their main idea again | Works, in dark mode |
+| 3 | **User journeys in Word files and PNGs** | A document with one could not be made into pictures, because Mermaid wrote its text as HTML. The empty strip below and beside a journey is gone too | Tried in a browser only: Word and PNG |
+| 4 | **Smaller repairs in all diagrams** | A quotation mark at the end of a line no longer shows as a code. A box dropped on a line inside a group stays in that group. A change that Mermaid can read but not draw is undone | Tried in a browser only |
+
+What Mermaid does not allow, and the editors avoid: a lane or an agent flow without boxes, a block group without blocks, and a journey section without steps. Each goes when its last part leaves. Mermaid draws the title of a block group behind its blocks, so there is no field for it. A title typed in the code is kept.
+
+Agent flows and swimlanes are new in Mermaid, and `swimlane-beta` still has "beta" in its name. Other programs, GitHub among them, may not draw them yet.
 
 ## In 3.3.0
 
-Built and tried on 1 January 2027. It still has to be uploaded to the Store.
+Built and tried on 1 January 2027, and not uploaded. 3.4.0 takes its place.
 
 | # | Change | What Windows users get | Result in the app |
 | --- | --- | --- | --- |
@@ -61,10 +76,11 @@ Nothing yet.
 6. For people who use the installer, run `npm run app:build` and publish it on GitHub with its SHA-256 checksum.
 7. Update the table at the top of this page.
 
-**Not tested for 3.3.0:** updating over an installed 3.2.0, which only the Store can do. It should keep documents, but save a file of anything that matters first.
+**Not tested for 3.4.0:** updating over an installed 3.2.0, which only the Store can do. It should keep documents, but save a file of anything that matters first.
 
 ### What's new, for the Store
 
+> - Six more diagrams to make by dragging: swimlanes, mind maps, user journeys, block diagrams, architecture diagrams, and agent flows.
 > - Import Word documents, PDFs, and web pages, from the File menu or by dropping a file on the page. Formulas and chemical equations can be edited, and exam papers become numbered questions with marks.
 > - Redraw a picture: click a picture of a molecule, reaction, or formula to draw it again as one you can change.
 > - Safer opening of documents written by others, with updated diagram and security libraries.
@@ -75,10 +91,10 @@ Nothing yet.
 
 ### Store listing
 
-These texts changed for 3.3.0. Copy them from [microsoft-store.md](microsoft-store.md):
+These texts changed for 3.3.0 and 3.4.0. Copy them from [microsoft-store.md](microsoft-store.md):
 
-- **Description**: a new IMPORT paragraph, one more sentence under MOLECULES (it was planned for 3.2.0, so it may be there already), and the paragraph that starts "Your work stays on your device", which now says when the app uses the internet
-- **Product features**: a new line about importing
+- **Description**: a new IMPORT paragraph, one more sentence under MOLECULES (it was planned for 3.2.0, so it may be there already), the longer list under DIAGRAMS, and the paragraph that starts "Your work stays on your device", which now says when the app uses the internet
+- **Product features**: a new line about importing, and eleven kinds of diagram
 - **Notes for certification** and **why the app needs `runFullTrust`**: both now mention importing
 - **Age ratings**: nothing in the answers should change, but the app can now fetch a web page. See the note there if Partner Center asks again
 

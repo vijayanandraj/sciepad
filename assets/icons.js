@@ -57,6 +57,12 @@
     state:'<circle cx="4.500" cy="6" r="2" fill="currentColor"/><rect x="11" y="3" width="10" height="6" rx="3"/><rect x="3" y="15" width="10" height="6" rx="3"/><path d="M6.500 6H11M16 9v9h-3"/>',
     er:'<rect x="2" y="4" width="7" height="7" rx="1"/><rect x="15" y="13" width="7" height="7" rx="1"/><path d="M9 7.500h9.500V13M16 10.200l2.500 2.800 2.500-2.800"/>',
     gantt:'<path d="M3 3v18h18"/><path d="M7 7h7M10 12h8M7 17h6" stroke-width="3"/>',
+    swimlane:'<rect x="2.500" y="4" width="19" height="16" rx="1"/><path d="M2.500 12h19M6.500 4v16"/><path d="M9.500 8h4M15.500 16h3M13.500 8h3.500v8" stroke-width="1.500"/>',
+    agentflow:'<rect x="8" y="2.500" width="8" height="6" rx="2"/><path d="M10.700 5.500h.1M13.300 5.500h.1M12 8.500v4M5.500 15.500v-3h13v3"/><circle cx="5.500" cy="18.500" r="3"/><path d="M18.500 15l3.500 3.500-3.500 3.500-3.500-3.500z"/>',
+    mindmap:'<circle cx="12" cy="12" r="3.500"/><path d="M9 10.500L5.500 7M15 10.500L18.500 7M9 13.500L5.500 17M15 13.500l3.500 3.500"/><circle cx="4" cy="5.500" r="1.800"/><circle cx="20" cy="5.500" r="1.800"/><circle cx="4" cy="18.500" r="1.800"/><circle cx="20" cy="18.500" r="1.800"/>',
+    journey:'<path d="M3 20h18"/><circle cx="5.500" cy="14" r="2.300"/><circle cx="12" cy="6" r="2.300"/><circle cx="18.500" cy="11" r="2.300"/><path d="M7 12.300l3.600-4.500M13.900 7.400l2.800 2.200"/>',
+    block:'<rect x="3" y="3" width="11" height="7.500" rx="1"/><rect x="16.500" y="3" width="4.500" height="7.500" rx="1"/><rect x="3" y="13.500" width="4.500" height="7.500" rx="1"/><rect x="10" y="13.500" width="11" height="7.500" rx="1"/>',
+    architecture:'<rect x="2.500" y="3" width="7" height="7" rx="1"/><rect x="14.500" y="14" width="7" height="7" rx="1"/><path d="M5 6.500h2M17 17.500h2M9.500 6.500H18V14M15.800 11.800L18 14l2.200-2.200"/>',
     // Document templates
     skill:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9.500 4h5M2 13v3M22 13v3"/><circle cx="9" cy="13.500" r="1.100" fill="currentColor"/><circle cx="15" cy="13.500" r="1.100" fill="currentColor"/><path d="M9.500 17h5"/>',
     copilot:'<path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M9.500 8L7.500 10l2 2M14.500 8l2 2-2 2"/>',
@@ -78,6 +84,12 @@
     'shape-subroutine':'<rect x="2.500" y="6" width="19" height="12"/><path d="M6 6v12M18 6v12"/>', 'shape-lean_r':'<path d="M7 6h15l-5 12H2z"/>', 'shape-lean_l':'<path d="M2 6h15l5 12H7z"/>',
     'shape-circle':'<circle cx="12" cy="12" r="8.500"/>', 'shape-doublecircle':'<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="6.500"/>', 'shape-hexagon':'<path d="M6.500 5.500h11L22 12l-4.500 6.500h-11L2 12z"/>',
     'shape-trapezoid':'<path d="M6.500 6h11L22 18H2z"/>', 'shape-inv_trapezoid':'<path d="M2 6h20l-4.500 12h-11z"/>', 'shape-flag':'<path d="M2 6h20v12H2l4.500-6z"/>',
+    'shape-plain':'<path d="M3 17h18M7 12.500h10"/>', 'shape-cloud':'<path d="M7 18.500a4.300 4.300 0 0 1-.6-8.600 5.800 5.800 0 0 1 11.200-.4 4.500 4.500 0 0 1-.6 9z"/>', 'shape-bang':'<path d="M12 2.500l2.300 4.200 4.500-1.700-1 4.700 3.700 2.300-3.700 2.300 1 4.700-4.500-1.700L12 21.500l-2.300-4.200L5.200 19l1-4.700L2.500 12l3.700-2.300-1-4.700 4.500 1.700z"/>',
+    // Journey, block, agent flow and architecture pieces
+    step:'<rect x="3" y="4" width="18" height="7" rx="1.500"/><path d="M12 11v9" stroke-dasharray="2.500 2.500"/>', section:'<path d="M3 5h18v4H3z"/><path d="M3 13h7.500v6H3zM13.500 13H21v6h-7.500z" stroke-dasharray="3 2"/>',
+    happy:'<circle cx="12" cy="12" r="9"/><path d="M8.800 9.500h.1M15.100 9.500h.1M7.800 14a5 5 0 0 0 8.400 0"/>', unhappy:'<circle cx="12" cy="12" r="9"/><path d="M8.800 9.500h.1M15.100 9.500h.1M7.800 16.500a5 5 0 0 1 8.400 0"/>',
+    'block-arrow':'<path d="M3 8.500h10V4.500l8 7.500-8 7.500v-4H3z"/>', plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4.500"/>', junction:'<circle cx="12" cy="12" r="2.500" fill="currentColor"/><path d="M3 12h6.500M14.500 12H21M12 3v6.500M12 14.500V21"/>',
+    server:'<rect x="4" y="3" width="16" height="5.500" rx="1"/><rect x="4" y="9.300" width="16" height="5.500" rx="1"/><rect x="4" y="15.500" width="16" height="5.500" rx="1"/><path d="M7 5.800h.1M7 12h.1M7 18.300h.1"/>', disk:'<rect x="5" y="2.500" width="14" height="19" rx="1.500"/><circle cx="12" cy="9.500" r="4"/><path d="M12 9.500h.1M8 18h4"/>', globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',
     // State, class and sequence pieces
     start:'<circle cx="12" cy="12" r="6.500" fill="currentColor"/>', finish:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4" fill="currentColor"/>', fork:'<path d="M4 12h16" stroke-width="4"/><path d="M12 3v7M7 14v7M17 14v7"/>',
     interface:'<circle cx="12" cy="6.500" r="4"/><path d="M12 10.500V21M7 21h10"/>', abstract:'<rect x="4" y="3" width="16" height="18" rx="1.500" stroke-dasharray="3 2.500"/><path d="M4 9h16"/>', enum:'<rect x="4" y="3" width="16" height="18" rx="1.500"/><path d="M4 8.500h16M8 12h.1M11 12h6M8 15h.1M11 15h6M8 18h.1M11 18h6"/>',

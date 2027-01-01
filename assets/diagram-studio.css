@@ -39,6 +39,7 @@
 .studio-overlay .wide { stroke-width:9; stroke-linecap:round; stroke-linejoin:round; opacity:.28; }
 .studio-overlay .target { fill:color-mix(in srgb, #16a34a 14%, transparent); stroke:#16a34a; stroke-width:2.5; stroke-dasharray:6 4; }
 .studio-overlay .target-line { fill:none; stroke:#16a34a; stroke-width:4; stroke-linecap:round; }
+.studio-overlay .empty { fill:none; stroke:var(--muted); stroke-width:1; stroke-dasharray:3 4; opacity:.55; }
 .studio-overlay .rubber { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-dasharray:7 5; }
 .studio-overlay .handle { pointer-events:all; cursor:crosshair; }
 .studio-overlay .handle circle { fill:var(--accent); stroke:var(--panel); stroke-width:2; }
@@ -64,6 +65,8 @@ body.dark .studio-overlay .handle path { stroke:#0b1220; }
 .studio-field.mono textarea { min-height:120px; font-family:"Cascadia Code",Consolas,monospace; font-size:12px; }
 .studio-choices { display:flex; flex-wrap:wrap; gap:5px; }
 .studio .studio-choices button { padding:6px; }
+.studio .studio-choices .studio-score { min-width:36px; }
+.studio-count { min-width:28px; align-self:center; text-align:center; font-variant-numeric:tabular-nums; }
 .studio .studio-swatch { width:27px; height:27px; padding:0; border-width:2px; border-radius:50%; }
 .studio .studio-swatch[aria-pressed="true"] { box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
 .studio-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }

@@ -4,10 +4,13 @@
    open() fills the window. mount() puts the canvas on the page and the shapes in the tray, and writes every change at once. */
 (function (root) {
   'use strict';
-  const { parse } = root.DiagramModels;
+  const { parse, isFlow } = root.DiagramModels;
 
   /* ---------- What each diagram type offers ---------- */
   const shape = (name, label, text) => ({ icon:'shape-' + name, label, make:{ shape:name, label:text || label } });
+  const agent = (name, icon, label, text) => ({ icon:'shape-' + icon, label, make:{ shape:name, label:text || label } });
+  // The names Mermaid itself uses for the shapes of an agent flow.
+  const AGENT_SHAPES = { roundedRect:'task', rect:'task', subroutine:'tool', 'lean-right':'input', lean_right:'input', diamond:'decision', 'lin-doc':'refdoc', hexagon:'action', hex:'action' };
   const KINDS = {
     flowchart:{
       name:'Flowchart', icon:'flowchart', split:true, regroup:true, colour:true,
@@ -22,6 +25,14 @@
       palette:[{ icon:'class', label:'Class', make:{ members:['+String name', '+run() void'] } }, { icon:'interface', label:'Interface', make:{ annotation:'interface', members:['+run() void'] } }, { icon:'abstract', label:'Abstract', make:{ annotation:'abstract', members:['+run()* void'] } }, { icon:'enum', label:'Enum', make:{ annotation:'enumeration', members:['ONE', 'TWO'] } }]
     },
     er:{ name:'Entity relationship', icon:'er', palette:[{ icon:'table', label:'Entity', make:{ members:['int id PK', 'string name'] } }] },
+    swimlane:{
+      name:'Swimlanes', icon:'swimlane', split:true, regroup:true, colour:true,
+      palette:[{ icon:'swimlane', label:'Lane', group:true }, shape('rect', 'Step'), shape('stadium', 'Start / end', 'Start'), shape('diamond', 'Decision', 'Decision?'), shape('round', 'Event'), shape('lean_r', 'Input / output', 'Input'), shape('cylinder', 'Database'), shape('subroutine', 'Subprocess'), shape('hexagon', 'Prepare'), shape('circle', 'Connector', 'Go'), shape('doublecircle', 'Stop')]
+    },
+    agentflow:{
+      name:'Agent flow', icon:'agentflow', split:true, regroup:true, colour:true,
+      palette:[agent('task', 'round', 'Task'), agent('decision', 'diamond', 'Decision', 'Decision?'), agent('tool', 'subroutine', 'Tool'), agent('input', 'lean_r', 'Input'), agent('action', 'hexagon', 'Action'), { icon:'note', label:'Reference', make:{ shape:'refdoc', label:'Reference' } }, { icon:'plug', label:'Connector', make:{ connector:true, label:'Connector' } }, { icon:'group', label:'Flow', group:true }]
+    },
     sequence:{
       name:'Sequence diagram', icon:'sequence',
       palette:[{ icon:'shape-rect', label:'Participant', person:'participant' }, { icon:'actor', label:'Actor', person:'actor' }, { icon:'message', label:'Message', arrow:'->>', text:'Request' }, { icon:'reply', label:'Reply', arrow:'-->>', text:'Response', back:true }, { icon:'async', label:'Async', arrow:'-)', text:'Event' }, { icon:'note', label:'Note', note:true }, { icon:'loop', label:'Loop', wrap:'loop', text:'Every item' }, { icon:'branch', label:'If / else', wrap:'alt', text:'Success' }, { icon:'option', label:'Optional', wrap:'opt', text:'If needed' }, { icon:'parallel', label:'Parallel', wrap:'par', text:'At once' }]
@@ -29,12 +40,15 @@
   };
   const COLOURS = [['Default', ''], ['Blue', 'fill:#dbeafe,stroke:#2563eb,color:#1e3a8a'], ['Green', 'fill:#dcfce7,stroke:#16a34a,color:#14532d'], ['Amber', 'fill:#fef3c7,stroke:#d97706,color:#78350f'], ['Red', 'fill:#fee2e2,stroke:#dc2626,color:#7f1d1d'], ['Purple', 'fill:#ede9fe,stroke:#7c3aed,color:#4c1d95'], ['Grey', 'fill:#e5e7eb,stroke:#6b7280,color:#1f2937'], ['Dark', 'fill:#1f2937,stroke:#111827,color:#f9fafb']];
   const FLOW_ARROWS = [['-->', 'Arrow'], ['---', 'Line'], ['-.->', 'Dotted arrow'], ['-.-', 'Dotted line'], ['==>', 'Thick arrow'], ['<-->', 'Two-way arrow'], ['--o', 'Circle end'], ['--x', 'Cross end']];
+  const AGENT_ARROWS = [['-->', 'Next step'], ['-.-', 'Looks something up'], ['--x', 'When it fails']];
   const RELATIONS = [['', '--', '>', 'Association'], ['', '--', '|>', 'Inherits from'], ['', '..', '|>', 'Implements'], ['*', '--', '', 'Composed of'], ['o', '--', '', 'Aggregates'], ['', '..', '>', 'Depends on'], ['', '--', '', 'Linked to']];
   const CARDINALITY = [['||', '||', 'Exactly one'], ['|o', 'o|', 'Zero or one'], ['}|', '|{', 'One or more'], ['}o', 'o{', 'Zero or more']];
   const SEQUENCE_ARROWS = [['->>', 'Solid arrow'], ['-->>', 'Dashed arrow (reply)'], ['-)', 'Open arrow (async)'], ['--)', 'Dashed open arrow'], ['->', 'Solid line'], ['-->', 'Dashed line'], ['-x', 'Solid with cross (lost)'], ['--x', 'Dashed with cross'], ['<<->>', 'Two-way'], ['<<-->>', 'Dashed two-way']];
   const TIPS = {
     graph:['Drop a shape <b>on a line</b> to insert it there, or <b>on a box</b> to connect it.', 'Drag the round <b>+</b> handles to another box to connect them. Click one to add the next box.', 'Drag a box onto a line to move it there, or onto another box to swap them.', 'Double-click any text to edit it.', '<kbd>Tab</kbd> adds the next box, <kbd>Del</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.'],
     plain:['Drop a box <b>on another box</b> to connect it.', 'Drag the round <b>+</b> handles to another box to connect them.', 'Double-click a name or line to edit it.', '<kbd>Tab</kbd> adds the next box, <kbd>Del</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.'],
+    swimlane:['Drop a shape <b>on a line</b> to insert it there, or <b>on a box</b> to connect it.', 'Drag a box into another lane to hand the step over.', 'Drag a lane by its <b>name</b> to reorder the lanes.', 'Drag the round <b>+</b> handles to another box to connect them. Click one to add the next box.', '<kbd>Tab</kbd> adds the next box, <kbd>Del</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.'],
+    agentflow:['Drop a shape <b>on a line</b> to insert it there, or <b>on a box</b> to connect it.', 'Drag the round <b>+</b> handles to another box to connect them. Click one to add the next box.', 'Select a line to say whether it is the next step, a look-up, or what happens on failure.', 'Select a box to add details such as its model or instructions.', '<kbd>Tab</kbd> adds the next box, <kbd>Del</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.'],
     sequence:['Drag from one <b>lifeline</b> to another to draw a message.', 'Drag messages up or down, and names left or right, to reorder them.', 'Drop a loop or if / else <b>on a message</b> to wrap it.', 'Double-click any text to edit it.', '<kbd>Del</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.']
   };
 
@@ -134,7 +148,7 @@
   async function check(text) { try { await mermaid.parse(text); return null; } catch (error) { return String(error?.message || error); } }
   /* A flowchart is only edited visually when our reading of it agrees with Mermaid's own parser. */
   async function agrees(model, text) {
-    if (model.type !== 'flowchart') return true;
+    if (!isFlow(model.type)) return true;
     const { db } = await mermaid.mermaidAPI.getDiagramFromText(text), groups = new Set(model.groups().map(g => g.id));
     const theirs = [...db.getVertices().keys()].filter(id => !groups.has(id)).sort(), ours = [...model.nodes.keys()].filter(id => !groups.has(id)).sort();
     const edges = db.getEdges(), mine = model.edges();
@@ -166,13 +180,14 @@
       const before = S.text; let picked, text;
       try { picked = change(S.model); text = S.model.serialize(); }
       catch (error) { S.model = parse(before); toast(error.message); refreshPanels(); return; }
-      if (picked?.ref) picked = { kind:picked.kind, index:(picked.kind === 'edge' ? S.model.edges() : picked.kind === 'item' ? S.model.items() : S.model.captions()).indexOf(picked.ref) };
-      const problem = text === before ? null : await check(text); if (S !== session) return;
+      if (picked?.ref) picked = picked.kind === 'node' ? { kind:'node', id:S.model.idOf(picked.ref) } : { kind:picked.kind, index:(picked.kind === 'edge' ? S.model.edges() : picked.kind === 'item' ? S.model.items() : S.model.captions()).indexOf(picked.ref) };
+      // Some sources can be read but not drawn, so a change only counts once it has been drawn.
+      let drawn = null, problem = text === before ? null : await check(text); if (text !== before && !problem) try { drawn = await paint(text); } catch (error) { problem = String(error?.message || error); } if (S !== session) return;
       if (problem) { S.model = parse(before); toast('Mermaid cannot draw that change, so it was undone.'); refreshPanels(); draw(); return; }
       S.text = text; S.model = parse(text); if (picked !== undefined) S.selection = picked;
       S.selection = keepSelection(S.selection); if (options.refit) S.auto = true;
       if (text !== before) { S.history.splice(S.at + 1); S.history.push(text); S.at++; tell(); }
-      ui.code.value = text; ui.error.textContent = ''; refreshPanels(); if (text !== before) await render(); else draw();
+      ui.code.value = text; ui.error.textContent = ''; refreshPanels(); if (text !== before) await render(drawn); else draw();
       if (S === session && options.edit && S.selection) beginEdit(S.selection);
     }).catch(error => { console.error('Diagram studio:', error); if (S === session) toast('Something went wrong with that change.'); });
     return queue;
@@ -189,18 +204,19 @@
   }
 
   /* ---------- Rendering and geometry ---------- */
-  async function render() {
-    const session = S, revision = S.revision, old = new Map(); if (S.geo?.nodes) for (const n of S.geo.nodes) old.set(n.id, toScreen(n));
-    let svgText; try { svgText = (await mermaid.render('studio-diagram-' + ++renderCount, S.text)).svg; } catch (error) { if (S === session) ui.error.textContent = String(error?.message || error); return; }
+  const paint = async text => (await mermaid.render('studio-diagram-' + ++renderCount, text)).svg;
+  async function render(svgText = null) {
+    const session = S, revision = S.revision, old = new Map(); if (S.geo?.nodes) for (const n of S.geo.nodes) old.set(n.key ?? n.id, toScreen(n));
+    try { svgText ??= await paint(S.text); } catch (error) { if (S === session) ui.error.textContent = String(error?.message || error); return; }
     if (S !== session || revision !== S.revision) return;
     ui.world.innerHTML = svgText; const svg = S.svg = ui.world.querySelector('svg'), view = svg.viewBox.baseVal; root.DiagramModels.repairLabels(svg);
     S.size = { w:view.width || svg.clientWidth || 300, h:view.height || svg.clientHeight || 200 };
     svg.setAttribute('width', S.size.w); svg.setAttribute('height', S.size.h);
-    S.geo = S.model.unsupported ? null : S.model.type === 'sequence' ? measureSequence() : measureGraph();
+    S.geo = S.model.unsupported ? null : S.model.type === 'sequence' ? measureSequence() : kindOf().measure ? kindOf().measure(S.model) : measureGraph();
     if (S.auto) fit(); else { place(); reveal(); }
     if (!calm() && S.geo?.nodes) {
       for (const node of S.geo.nodes) {
-        const was = old.get(node.id), now = toScreen(node), dx = was && (was.x - now.x) / S.zoom, dy = was && (was.y - now.y) / S.zoom;
+        const was = old.get(node.key ?? node.id), now = toScreen(node), dx = was && (was.x - now.x) / S.zoom, dy = was && (was.y - now.y) / S.zoom;
         if (!was) { if (old.size) node.el.animate([{ opacity:0 }, { opacity:1 }], 260); }
         else if (Math.abs(dx) + Math.abs(dy) > 1) node.el.animate([{ translate:`${dx}px ${dy}px` }, { translate:'0px 0px' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' });
       }
@@ -219,20 +235,20 @@
   }
   function measureGraph() {
     const { point, box } = ruler(), svg = S.svg, model = S.model, all = selector => [...svg.querySelectorAll(selector)];
-    const prefix = { flowchart:'flowchart', state:'state', class:'classId', er:'entity' }[model.type], pattern = new RegExp(`(?:^|-)${prefix}-(.+)-\\d+$`);
+    const flow = isFlow(model.type), prefix = { flowchart:'flowchart', swimlane:'flowchart', agentflow:'agentflow', state:'state', class:'classId', er:'entity' }[model.type], pattern = new RegExp(`(?:^|-)${prefix}-(.+)-\\d+$`);
     const domId = node => node.pseudo ? `${node.scope}_${node.kind}` : node.id, byDom = new Map([...model.nodes.values()].map(node => [domId(node), node]));
     const nodes = []; for (const el of all('g.node')) { const node = byDom.get(el.id.match(pattern)?.[1]); if (node && !nodes.some(n => n.id === node.id)) nodes.push({ id:node.id, el, ...box(el) }); }
-    const groups = model.groups().map(group => { const el = all('g.cluster, g.statediagram-cluster').find(g => g.id === group.id || g.id.endsWith('-' + group.id) || g.dataset.id === group.id); return el && { id:group.id, el, ...box(el) }; }).filter(Boolean);
+    const groups = model.groups().map(group => { const el = all('g.cluster, g.statediagram-cluster').find(g => g.id === group.id || g.id.endsWith('-' + group.id) || g.dataset.id === group.id), band = el?.querySelector('.swimlane-title'); return el && { id:group.id, el, ...box(el), ...(band ? { band:box(band) } : {}) }; }).filter(Boolean);
     const paths = all('path[data-edge="true"]'), used = new Set(), number = el => Number(el.id.match(/(\d+)$/)?.[1]);
     const ordered = paths.filter(el => model.type === 'state' ? /(^|-)edge\d+$/.test(el.id) : /(^|-)id_/.test(el.id)).sort((a, b) => number(a) - number(b));
     const labels = new Map(all('g.edgeLabel g.label[data-id]').map(el => [el.dataset.id, el]));
     const edges = model.edges().map((edge, index) => {
       let els;
-      if (model.type === 'flowchart') {
+      if (flow) {
         const start = `L_${edge.from}_${edge.to}_`; els = paths.filter(el => !used.has(el) && (el.dataset.id || el.id).startsWith(start) && /^\d+$/.test((el.dataset.id || el.id).slice(start.length))).sort((a, b) => number(a) - number(b)).slice(0, 1);
       } else els = ordered.slice(index, index + 1);
       els.forEach(el => used.add(el)); if (!els.length) return null;
-      const label = els.map(el => labels.get(el.dataset.id)).find(el => el?.textContent.trim());
+      const label = els.map(el => labels.get(el.dataset.id) || (flow && all('g.edgeLabel[id]').find(g => g.id.endsWith('-' + el.dataset.id)))).find(el => el?.textContent.trim());
       return { index, els, points:els.flatMap(el => tracePath(el, point)), label:label ? box(label) : null };
     }).filter(Boolean);
     return { nodes, groups, edges };
@@ -298,6 +314,7 @@
       const item = S.geo.items.find(i => (i.parts || [i]).some(part => inside(p, part, 5))); return item ? { kind:'item', index:item.index } : null;
     }
     const node = nodeAt(p); if (node) return { kind:'node', id:node.id };
+    const special = kindOf().hit?.(p); if (special) return special;
     const edge = edgeAt(p, 9); if (edge) return { kind:'edge', index:edge.index };
     const group = groupAt(p); return group ? { kind:'group', id:group.id } : null;
   }
@@ -308,6 +325,7 @@
     const edge = g.edges.find(e => e.index === item.index); if (!edge) return null; if (edge.label) return edge.label;
     const mid = edge.points[Math.floor(edge.points.length / 2)]; return { x:mid.x - 30, y:mid.y - 12, w:60, h:24 };
   }
+  const kindOf = () => KINDS[S.model.type];
   const horizontal = () => ['LR', 'RL'].includes(S.model.direction);
   const forward = () => ['LR', 'TB'].includes(S.model.direction);
   const nameOf = id => { const n = S.model.nodes.get(id); return n?.pseudo ? n.label : (n?.label || n?.kind || id).replace(/\s*\n\s*/g, ' '); };
@@ -315,7 +333,8 @@
 
   /* Where something dragged from the palette, or an existing box, would land. */
   function graphTarget(p, drag) {
-    const { type } = S.model, moving = drag.kind === 'node', item = drag.item || {};
+    const { type } = S.model, moving = drag.kind === 'node', item = drag.item || {}, lanes = type === 'swimlane';
+    if (drag.kind === 'group' || (item.group && lanes)) return laneTarget(p, drag);
     if (item.group) { const node = nodeAt(p, 4); return node ? { mode:'group-node', id:node.id, hint:`Group around “${nameOf(node.id)}”` } : { mode:'canvas', hint:'Add an empty group' }; }
     const node = nodeAt(p, moving ? 0 : 12);
     if (node && moving) { if (node.id === drag.id) return null; const special = [node.id, drag.id].some(id => S.model.nodes.get(id).pseudo); return special ? { mode:'none', hint:'Start and end points cannot be swapped', bad:true } : { mode:'swap', id:node.id, hint:`Swap with “${nameOf(node.id)}”` }; }
@@ -327,9 +346,9 @@
     }
     if (KINDS[type].split && !item.point) {
       const edges = S.model.edges(), edge = edgeAt(p, 22, e => moving && (edges[e.index].from === drag.id || edges[e.index].to === drag.id));
-      if (edge) { const e = edges[edge.index]; if (moving && !S.model.canLift(drag.id)) return { mode:'none', hint:'This box joins several lines, so it cannot be moved onto one', bad:true }; return { mode:'split', index:edge.index, hint:`Insert between “${nameOf(e.from)}” and “${nameOf(e.to)}”` }; }
+      if (edge) { const e = edges[edge.index]; if (moving && !S.model.canLift(drag.id)) return { mode:'none', hint:'This box joins several lines, so it cannot be moved onto one', bad:true }; return { mode:'split', index:edge.index, ...(lanes ? { lane:laneNear(p) } : {}), hint:`Insert between “${nameOf(e.from)}” and “${nameOf(e.to)}”` }; }
     }
-    const group = groupAt(p);
+    const group = groupAt(p) || (lanes && S.geo.groups.find(g => g.id === laneNear(p)));
     if (moving) {
       if (!KINDS[type].regroup) return null; const home = S.model.membership().get(drag.id);
       if ((group?.id || undefined) === home) return null;
@@ -337,6 +356,17 @@
     }
     if (item.point) return { mode:'canvas', hint:item.point === 'start' ? 'Add a start point with a new state' : 'Drop it on a state', bad:item.point === 'end' };
     return group ? { mode:'into', id:group.id, hint:`Add inside “${S.model.group(group.id).label}”` } : { mode:'canvas', hint:'Add to the diagram' };
+  }
+  /* Mermaid puts a step outside every lane in a lane without a name, so a step always goes into the nearest one. */
+  function laneNear(p) { const gap = g => Math.hypot(Math.max(g.x - p.x, 0, p.x - g.x - g.w), Math.max(g.y - p.y, 0, p.y - g.y - g.h)); return (groupAt(p) || [...S.geo.groups].sort((a, b) => gap(a) - gap(b))[0])?.id; }
+  /* Lanes are side by side, or one above the other, and a lane goes between two others. */
+  function laneTarget(p, drag) {
+    const owner = S.model.membership(), down = horizontal(), axis = down ? 'y' : 'x', size = down ? 'h' : 'w', lanes = S.geo.groups.filter(g => !owner.has(g.id)).sort((a, b) => a[axis] - b[axis]); if (!lanes.length) return { mode:'lane', before:null, hint:'Add a lane' };
+    // Right to left and bottom to top, the first lane may be drawn last.
+    const order = S.model.groups().filter(g => !owner.has(g.id)).map(g => g.id), flipped = lanes.length > 1 && order.indexOf(lanes[0].id) > order.indexOf(lanes.at(-1).id);
+    const at = lanes.filter(g => g[axis] + g[size] / 2 < p[axis]).length, own = lanes.findIndex(g => g.id === drag.id); if (own >= 0 && (at === own || at === own + 1)) return null;
+    const next = lanes[at], last = lanes[at - 1], edge = next ? next[axis] : last[axis] + last[size], before = flipped ? last : next, span = { x:Math.min(...lanes.map(g => g.x)), y:Math.min(...lanes.map(g => g.y)), r:Math.max(...lanes.map(g => g.x + g.w)), b:Math.max(...lanes.map(g => g.y + g.h)) };
+    return { mode:'lane', before:before?.id || null, hint:own >= 0 ? 'Move the lane here' : 'Add a lane here', line:down ? [{ x:span.x, y:edge }, { x:span.r, y:edge }] : [{ x:edge, y:span.y }, { x:edge, y:span.b }] };
   }
   function sequencePlace(y) {
     const items = S.geo.items, next = items.find(i => i.y + i.h / 2 > y), last = items.at(-1), top = S.geo.people[0]?.top ?? 0;
@@ -374,7 +404,9 @@
     else if (handle) S.drag = { kind:'link', id:handle.dataset.id, side:handle.dataset.side, start };
     else {
       const hit = hitTest(p); select(hit);
-      if (hit?.kind === 'node') S.drag = { kind:'node', id:hit.id, start };
+      if (hit?.kind === 'node') S.drag = { kind:'node', id:hit.id, part:hit.part, start };
+      else if (hit?.kind === 'group' && kindOf().dragsGroups) S.drag = { kind:'group', id:hit.id, start };
+      else if (hit?.kind === 'group' && S.geo.groups.some(g => g.id === hit.id && g.band && inside(p, g.band))) S.drag = { kind:'group', id:hit.id, start };
       else if (hit?.kind === 'person') S.drag = { kind:'person', id:hit.id, start };
       else if (hit?.kind === 'item') S.drag = { kind:'item', index:hit.index, start };
       else S.drag = { kind:'pan', start, pan:{ ...S.pan } };
@@ -397,13 +429,14 @@
     const r = ui.canvas.getBoundingClientRect(), over = event.clientX > r.left && event.clientX < r.right && event.clientY > r.top && event.clientY < r.bottom, p = toWorld(event);
     d.point = p; d.target = null;
     if (over && S.geo) {
-      if (d.kind === 'link' || d.kind === 'rewire') {
+      if ((d.kind === 'link' || d.kind === 'rewire') && kindOf().link) d.target = kindOf().link(p, d);
+      else if (d.kind === 'link' || d.kind === 'rewire') {
         const node = nodeAt(p, 12), from = d.kind === 'link' ? d.id : null, n = node && S.model.nodes.get(node.id), wrong = n?.pseudo && (d.kind === 'link' || d.end === 'to' ? n.kind === 'start' : n.kind === 'end');
         if (wrong) d.target = { mode:'none', hint:n.kind === 'start' ? 'Nothing can lead into the start' : 'Nothing can leave the end', bad:true };
         else if (node && (node.id !== from || d.left)) d.target = { mode:'connect', id:node.id, hint:node.id === from ? 'Loop back to itself' : `Connect to “${nameOf(node.id)}”` };
         else if (!node && d.kind === 'link') { d.left = true; d.target = { mode:'canvas', hint:'Release to add a new box here' }; }
       } else if (d.kind === 'message') { const a = lane(p, 70); d.target = a ? { mode:'lane', id:a.id, hint:`${personName(d.from)} → ${personName(a.id)}` } : { mode:'none', hint:'Release on a lifeline', bad:true }; }
-      else d.target = S.model.type === 'sequence' ? sequenceTarget(p, d) : graphTarget(p, d);
+      else d.target = S.model.type === 'sequence' ? sequenceTarget(p, d) : (kindOf().target || graphTarget)(p, d);
     }
     ui.canvas.classList.toggle('linking', ['link', 'rewire', 'message'].includes(d.kind));
     const hint = d.target?.hint || (d.kind === 'palette' ? d.item.label : ''); ui.ghost.hidden = !hint; ui.ghost.className = 'studio-ghost' + (d.target ? d.target.bad ? ' bad' : ' good' : '');
@@ -414,22 +447,24 @@
   function dragCancel() { if (!S) return; S.drag = null; ui.ghost.hidden = true; ui.canvas.classList.remove('panning', 'linking'); draw(); }
   function dragEnd(event) {
     const d = S?.drag; if (!d) return; if (d.moved) dragMove(event); const { target } = d; dragCancel();
-    if (!d.moved) { if (d.kind === 'link') addNext(d.id, sideIsAfter(d.side)); if (d.kind === 'palette') quickAdd(d.item); return; }
+    if (!d.moved) { if (d.kind === 'link') { if (kindOf().next) kindOf().next(d.id, d.side); else addNext(d.id, sideIsAfter(d.side)); } if (d.kind === 'palette') quickAdd(d.item); return; }
     if (!target || target.bad || target.mode === 'none') return;
-    const { mode } = target;
+    const { mode } = target; if (kindOf().drop && kindOf().drop(d, target) !== false) return;
     if (d.kind === 'palette') { if (S.model.type === 'sequence') dropSequence(d.item, target); else dropShape(d.item, target); }
     else if (d.kind === 'link') { if (mode === 'connect') commit(m => ({ kind:'edge', ref:m.connect(d.id, target.id) })); else addNext(d.id, true); }
     else if (d.kind === 'rewire') commit(m => { const edge = m.edges()[d.index]; m.keeping(() => { edge[d.end] = target.id; }); return { kind:'edge', ref:edge }; });
     else if (d.kind === 'message') commit(m => ({ kind:'item', ref:m.insert([{ t:'message', from:d.from, to:target.id, arrow:'->>', text:'Message' }], placeIn(m, sequencePlace(d.y).place)) }), { edit:true });
     else if (d.kind === 'person') commit(m => { m.moveParticipant(d.id, target.index); return { kind:'person', id:d.id }; });
     else if (d.kind === 'item') commit(m => { const item = m.items()[d.index]; m.move(item, placeIn(m, target.place)); return { kind:'item', ref:item }; });
+    else if (d.kind === 'group') commit(m => { m.moveGroup(d.id, target.before); return { kind:'group', id:d.id }; });
     else if (d.kind === 'node') commit(m => {
       if (mode === 'swap') m.swapNodes(d.id, target.id);
       else if (mode === 'into') m.moveToGroup(d.id, target.id);
       else if (mode === 'out') m.moveToGroup(d.id, null);
       else if (mode === 'split') {
         const edge = m.edges()[target.index]; m.lift(d.id);
-        if (KINDS[m.type].regroup) { const owner = m.membership(), home = owner.get(edge.from) === owner.get(edge.to) ? owner.get(edge.from) : null; if ((owner.get(d.id) || null) !== (home || null)) m.moveToGroup(d.id, home || null); }
+        if (target.lane) { if (m.membership().get(d.id) !== target.lane) m.moveToGroup(d.id, target.lane); }
+        else if (KINDS[m.type].regroup) { const owner = m.membership(), home = owner.get(edge.from) === owner.get(edge.to) ? owner.get(edge.from) : null; if ((owner.get(d.id) || null) !== (home || null)) m.moveToGroup(d.id, home || null); }
         m.splitEdge(edge, d.id);
       }
       return { kind:'node', id:d.id };
@@ -439,24 +474,27 @@
   const sideIsAfter = side => (horizontal() ? side === 'right' : side === 'bottom') === forward() || (horizontal() ? ['top', 'bottom'] : ['left', 'right']).includes(side);
 
   /* ---------- Edits ---------- */
-  const defaultShape = () => KINDS[S.model.type].palette[0].make;
+  const defaultShape = () => KINDS[S.model.type].palette.find(item => item.make).make;
   const fresh = make => ({ ...make, ...(make.members ? { members:[...make.members] } : {}) });
   function dropShape(item, target) {
-    if (item.group) { commit(m => ({ kind:'group', id:m.addGroup('Group', target.mode === 'group-node' ? [target.id] : [m.addNode({ label:'Step', shape:'rect' })]) }), { edit:true }); return; }
+    if (item.group && S.model.type === 'swimlane') { commit(m => { const id = m.addGroup('Lane', [m.addNode(defaultShape())]); if (target.before) m.moveGroup(id, target.before); return { kind:'group', id }; }, { edit:true }); return; }
+    if (item.group) { commit(m => ({ kind:'group', id:m.addGroup(item.label, target.mode === 'group-node' ? [target.id] : [m.addNode(defaultShape())]) }), { edit:true }); return; }
     if (item.point) { commit(m => { const scope = target.id ? m.membership().get(target.id) || 'root' : 'root', id = target.id || m.addNode({ label:'New state' }), point = `[*]${item.point}:${scope}`; m.ensure(point, { label:item.label, kind:item.point, pseudo:true, scope }); if (item.point === 'start') m.connect(point, id); else m.connect(id, point); return { kind:'node', id }; }); return; }
     commit(m => {
       if (target.mode === 'after' || target.mode === 'before') return { kind:'node', id:m.attach(target.id, target.mode === 'after', fresh(item.make)) };
-      if (target.mode === 'split') { const edge = m.edges()[target.index], id = m.nextId(); m.ensure(id, { label:id, ...fresh(item.make) }); m.splitEdge(edge, id); return { kind:'node', id }; }
-      return { kind:'node', id:m.addNode(fresh(item.make), target.mode === 'into' ? target.id : null) };
+      if (target.mode === 'split') { const edge = m.edges()[target.index], id = m.nextId(); m.ensure(id, { label:id, ...fresh(item.make) }); const owner = m.membership(), both = owner.get(edge.from) === owner.get(edge.to) ? owner.get(edge.from) : null, home = target.lane || (KINDS[m.type].regroup && both); m.splitEdge(edge, id); if (home && m.membership().get(id) !== home) m.moveToGroup(id, home); return { kind:'node', id }; }
+      return { kind:'node', id:m.addNode(fresh(item.make), target.mode === 'into' ? target.id : m.type === 'swimlane' ? m.groups().at(-1)?.id : null) };
     }, { edit:item.make.kind === undefined });
   }
   function addNext(id, after) {
+    if (kindOf().next) { kindOf().next(id, null, after); return; }
     const node = S.model.nodes.get(id); if (node.pseudo) after = node.kind === 'start';
-    const make = S.model.type === 'flowchart' && node.shape && !['diamond', 'stadium', 'doublecircle'].includes(node.shape) ? { shape:node.shape, label:'Step' } : defaultShape();
+    const make = ['flowchart', 'swimlane'].includes(S.model.type) && node.shape && !['diamond', 'stadium', 'doublecircle'].includes(node.shape) ? { shape:node.shape, label:'Step' } : defaultShape();
     commit(m => ({ kind:'node', id:m.attach(id, after, fresh(make)) }), { edit:true });
   }
   /* Clicking a palette item, or pressing Enter on it, adds it next to the current selection. */
   function quickAdd(item) {
+    if (kindOf().quick) { kindOf().quick(item, S.selection); return; }
     if (S.model.type === 'sequence') {
       const people = S.geo?.people || [], chosen = S.selection?.kind === 'item' ? S.selection.index : S.model.items().length - 1, place = chosen >= 0 ? { index:chosen, side:'after' } : null;
       if (item.person) dropSequence(item, { index:people.length });
@@ -481,21 +519,21 @@
   }
   function removeSelection() {
     const s = S.selection; if (!s) return;
-    if (s.kind === 'node' && S.model.nodes.size === 1) { toast('A diagram needs at least one box.'); return; }
+    if (s.kind === 'node' && S.model.nodes.size === 1 && !kindOf().measure) { toast('A diagram needs at least one box.'); return; }
     commit(m => {
-      if (s.kind === 'node') m.removeNode(s.id); else if (s.kind === 'edge') m.removeEdge(m.edges()[s.index]); else if (s.kind === 'group') m.ungroup(s.id);
+      if (s.kind === 'node') m.removeNode(s.id); else if (s.kind === 'edge') m.removeEdge(m.edges()[s.index]); else if (s.kind === 'group') { if (m.type === 'swimlane') m.removeLane(s.id); else m.ungroup(s.id); }
       else if (s.kind === 'person') m.removeParticipant(s.id); else if (s.kind === 'item') m.remove(m.items()[s.index]); else m.unwrap(m.captions()[s.index]);
       return null;
     });
   }
   function duplicate() {
-    const s = S.selection; if (!s) return;
+    const s = S.selection; if (!s) return; if (kindOf().copy) { kindOf().copy(s); return; }
     if (s.kind === 'node' && !S.model.nodes.get(s.id).pseudo) commit(m => { const { id:_, ...copy } = m.nodes.get(s.id); if (['class', 'er'].includes(m.type)) delete copy.label; const id = m.addNode(fresh(copy), m.membership().get(s.id)); const css = m.styleOf?.(s.id); if (css) m.setStyle(id, css); return { kind:'node', id }; });
     if (s.kind === 'item') commit(m => { const item = m.items()[s.index], copy = { ...item, ...(item.ids ? { ids:[...item.ids] } : {}) }; return { kind:'item', ref:m.insert([copy], { ref:item, side:'after' }) }; });
   }
   function textOf(item) {
-    const m = S.model; if (item.kind === 'node') { const n = m.nodes.get(item.id); return n.kind ? null : n.label; }
-    if (item.kind === 'group') return m.group(item.id).label.trim(); if (item.kind === 'edge') return m.edges()[item.index].label;
+    const m = S.model; if (item.kind === 'node') { const n = m.nodes.get(item.id); return n.kind || n.junction || n.space ? null : n.label; }
+    if (item.kind === 'group') return m.type === 'block' ? null : m.group(item.id).label.trim(); if (item.kind === 'edge') return m.edges()[item.index].label;
     if (item.kind === 'person') return m.participants().find(p => p.id === item.id).label; if (item.kind === 'item') return m.items()[item.index].text; return m.captions()[item.index].text;
   }
   function setText(item, text) {
@@ -550,10 +588,13 @@
     const line = (points, cls) => out.push(`<polyline class="${cls}" points="${points.map(p => { const s = toScreen(p); return `${s.x.toFixed(1)},${s.y.toFixed(1)}`; }).join(' ')}"/>`);
     const mark = (item, cls) => { if (!item) return; if (item.kind === 'edge') { const edge = geo.edges.find(e => e.index === item.index); if (edge) for (let i = 0, n = edge.points.length / edge.els.length; i < edge.els.length; i++) line(edge.points.slice(i * n, (i + 1) * n), cls + ' wide'); } else if (item.kind !== 'lane') { const b = boundsOf(item); if (b) rect(b, cls); } };
     const dragging = d?.moved && d.kind !== 'pan';
+    for (const b of kindOf().empty?.() || []) rect(b, 'empty', 0);
     if (!dragging) mark(S.hover, 'hover'); mark(S.selection, 'selected');
     if (dragging && d.target && !d.target.bad) {
       const t = d.target, width = ui.canvas.clientWidth;
-      if (t.mode === 'split') line(geo.edges.find(e => e.index === t.index).points, 'target-line');
+      if (t.box) rect(t.box, 'target', t.grow ?? 4); if (t.line) line(t.line, 'target-line');
+      if (t.box || t.line) { /* the diagram type has said where it would land */ }
+      else if (t.mode === 'split') line(geo.edges.find(e => e.index === t.index).points, 'target-line');
       else if (t.mode === 'row' || t.mode === 'column') { const p = toScreen({ x:t.x || 0, y:t.y || 0 }), a = toScreen({ x:geo.people[0]?.head.x || 0, y:geo.people[0]?.head.y || 0 }), last = geo.people.at(-1), b = last ? toScreen({ x:last.head.x + last.head.w, y:last.bottom }) : { x:width, y:200 }; out.push(t.mode === 'row' ? `<path class="target-line" d="M${a.x} ${p.y}H${b.x}"/>` : `<path class="target-line" d="M${p.x} ${a.y}V${b.y}"/>`); }
       else if (t.mode === 'wrap') rect(geo.items.find(i => i.index === t.index), 'target', 12);
       else if (t.mode === 'lane') { const a = geo.people.find(q => q.id === t.id), p = toScreen(a), q = toScreen({ x:a.x, y:a.bottom }); out.push(`<path class="target-line" d="M${p.x} ${toScreen({ x:0, y:a.top }).y}V${q.y}"/>`); }
@@ -570,7 +611,8 @@
     if (!dragging && geo.nodes) {
       const node = geo.nodes.find(n => n.id === (S.hover?.kind === 'node' ? S.hover.id : S.selection?.kind === 'node' ? S.selection.id : null)), info = node && S.model.nodes.get(node.id);
       if (node) { const s = toScreenBox(node), gap = 13, spots = { right:[s.x + s.w + gap, s.y + s.h / 2], left:[s.x - gap, s.y + s.h / 2], bottom:[s.x + s.w / 2, s.y + s.h + gap], top:[s.x + s.w / 2, s.y - gap] };
-        if (!(info.pseudo && info.kind === 'end')) for (const [side, [x, y]] of Object.entries(spots)) out.push(`<g class="handle" data-handle="node" data-side="${side}" data-id="${escapeXml(node.id)}" transform="translate(${x} ${y})"><title>Drag to connect, or click to add a box</title><circle class="reach" r="13"/><circle r="8"/><path d="M-3.500 0h7M0-3.500v7"/></g>`); }
+        const sides = kindOf().handles ? kindOf().handles(node.id) : Object.keys(spots);
+        if (!(info.pseudo && info.kind === 'end')) for (const [side, [x, y]] of Object.entries(spots)) if (sides.includes(side)) out.push(`<g class="handle" data-handle="node" data-side="${side}" data-id="${escapeXml(node.id)}" transform="translate(${x} ${y})"><title>${kindOf().handleTip || 'Drag to connect, or click to add a box'}</title><circle class="reach" r="13"/><circle r="8"/><path d="M-3.500 0h7M0-3.500v7"/></g>`); }
       const edge = S.selection?.kind === 'edge' && geo.edges.find(e => e.index === S.selection.index);
       if (edge) for (const [end, p] of [['from', edge.points[0]], ['to', edge.points.at(-1)]]) { const s = toScreen(p); out.push(`<g class="handle end" data-handle="end" data-end="${end}" data-index="${edge.index}" transform="translate(${s.x} ${s.y})"><title>Drag to connect this end somewhere else</title><circle class="reach" r="13"/><circle r="7"/></g>`); }
     }
@@ -585,7 +627,7 @@
     const kind = KINDS[S.model.type], visual = !S.model.unsupported;
     ui.title.textContent = kind?.name || 'Diagram'; ui.titleIcon.replaceChildren(root.Icons.create(kind?.icon || 'diagram', 19));
     ui.undo.disabled = S.at === 0; ui.redo.disabled = S.at >= S.history.length - 1;
-    ui.directions.hidden = !visual || S.model.type === 'sequence';
+    ui.directions.hidden = !visual || !('direction' in S.model);
     if (!ui.directions.hidden) for (const button of ui.directions.children) button.setAttribute('aria-pressed', String(button.dataset.direction === S.model.direction));
     const paletteKey = visual ? S.model.type : 'code'; if (ui.palette.dataset.kind !== paletteKey) { ui.palette.dataset.kind = paletteKey; buildPalette(visual ? kind : null); }
     buildInspector(visual); if (!visual) { const box = ui.code.parentElement; box.classList.add('open'); box.querySelector('.studio-codes').textContent = 'Hide code'; }
@@ -596,7 +638,7 @@
       button.addEventListener('pointerdown', event => { if (event.button !== 0) return; S.drag = { kind:'palette', item, start:{ x:event.clientX, y:event.clientY } }; button.setPointerCapture(event.pointerId); });
       button.addEventListener('pointermove', event => { if (S?.drag?.item === item) dragMove(event); }); button.addEventListener('pointerup', dragEnd); button.addEventListener('pointercancel', dragCancel);
       button.addEventListener('click', event => { if (event.detail === 0) quickAdd(item); }); return button; });
-    const tips = TIPS[S.model.type === 'sequence' ? 'sequence' : kind.split ? 'graph' : 'plain'];
+    const tips = kind.tips || TIPS[S.model.type] || TIPS[kind.split ? 'graph' : 'plain'];
     ui.palette.replaceChildren(h('h3', {}, 'Drag onto diagram'), h('div', { class:'studio-shapes' }, buttons), h('ul', { class:'studio-tips' }, tips.map(tip => h('li', { html:tip }))));
   }
   const field = (label, control, cls = '') => h('label', { class:'studio-field ' + cls }, h('span', {}, label), control);
@@ -608,8 +650,9 @@
   function buildInspector(visual) { ui.inspector.classList.toggle('idle', !S.selection);
     const key = ui.inspector.contains(document.activeElement) ? document.activeElement.dataset.key : null, s = S.selection, m = S.model; let parts;
     if (!visual) parts = [h('h3', {}, 'Code only'), h('p', {}, `This diagram is shown live but edited as code, because ${m.unsupported}.`)];
+    else if (!s && kindOf().settings) parts = kindOf().settings(m);
     else if (!s) parts = [h('h3', {}, 'Nothing selected'), h('p', {}, m.type === 'sequence' ? 'Click a message, name, note or frame to change it. Drag between lifelines to draw a message.' : 'Click a box or line to change it. Drag a shape onto the diagram, or click it, to add one.')];
-    else parts = [h('h3', {}, { node:'Box', edge:'Connection', group:'Group', person:'Participant', item:'Message', caption:'Frame' }[s.kind]), ...INSPECT[s.kind](m, s)];
+    else parts = [h('h3', {}, kindOf().heading?.(m, s) || (s.kind === 'group' && { swimlane:'Lane', agentflow:'Flow' }[m.type]) || { node:'Box', edge:'Connection', group:'Group', person:'Participant', item:'Message', caption:'Frame' }[s.kind]), ...(kindOf().inspect?.[s.kind] || INSPECT[s.kind])(m, s)];
     ui.inspector.replaceChildren(...parts.flat().filter(Boolean)); if (key) [...ui.inspector.querySelectorAll('[data-key]')].find(el => el.dataset.key === key)?.focus();
   }
   const INSPECT = {
@@ -617,12 +660,14 @@
       const n = m.nodes.get(s.id); if (n.pseudo) return [h('p', {}, n.kind === 'start' ? 'The start point. Drag its handle to a state.' : 'The end point.'), actions(removeButton())];
       const out = [], edit = change => commit(model => { change(model.nodes.get(s.id), model); });
       if (n.kind) out.push(pick('Kind', n.kind, [['choice', 'Choice'], ['fork', 'Fork'], ['join', 'Join']], value => edit(node => { node.kind = value; })));
-      else out.push(textField(m.type === 'class' || m.type === 'er' ? 'Name' : 'Text', n.label, value => setText(s, value), m.type === 'flowchart' ? { rows:2 } : {}));
-      if (m.type === 'flowchart') {
-        out.push(choices('Shape', KINDS.flowchart.palette.filter(item => item.make).map(item => iconButton(item.icon, item.label, () => edit(node => { node.shape = item.make.shape; }), { 'aria-pressed':String((n.shape || 'rect') === item.make.shape) }))));
-        const css = m.styleOf(s.id); out.push(choices('Colour', COLOURS.map(([label, value]) => { const fill = value.match(/fill:([^,]+)/)?.[1], stroke = value.match(/stroke:([^,]+)/)?.[1]; const b = h('button', { type:'button', class:'studio-swatch', title:label, 'aria-label':label, 'aria-pressed':String(css === value), onclick:() => commit(model => { model.setStyle(s.id, value); }) }); if (fill) { b.style.background = fill; b.style.borderColor = stroke; } return b; })));
-        const groups = m.groups(); if (groups.length) out.push(pick('Group', m.membership().get(s.id) || '', [['', 'None'], ...groups.map(g => [g.id, g.label])], value => commit(model => { model.moveToGroup(s.id, value || null); })));
+      else out.push(textField(m.type === 'class' || m.type === 'er' ? 'Name' : 'Text', n.label, value => setText(s, value), isFlow(m.type) ? { rows:2 } : {}));
+      if (isFlow(m.type)) {
+        const agents = m.type === 'agentflow', shown = agents ? AGENT_SHAPES[n.shape || n.bracket || 'rect'] || n.shape : n.shape || 'rect';
+        if (!n.connector) out.push(choices('Shape', KINDS[agents ? 'agentflow' : 'flowchart'].palette.filter(item => item.make?.shape).map(item => iconButton(item.icon, item.label, () => edit(node => { node.shape = item.make.shape; delete node.bracket; }), { 'aria-pressed':String(shown === item.make.shape) }))));
+        out.push(colours(m, s.id));
+        const groups = m.groups(); if (groups.length) out.push(pick({ swimlane:'Lane', agentflow:'Flow' }[m.type] || 'Group', m.membership().get(s.id) || '', [...(m.type === 'swimlane' ? [] : [['', 'None']]), ...groups.map(g => [g.id, g.label])], value => commit(model => { model.moveToGroup(s.id, value || null); })));
       }
+      if (m.type === 'agentflow') out.push(textField('Details, one per line (name: value)', (n.meta || []).filter(entry => !entry[1].includes('\n')).map(([key, value]) => `${key}: ${value.replace(/^"(.*)"$/, '$1')}`).join('\n'), value => edit(node => { node.meta = [...detailsFrom(value), ...(node.meta || []).filter(entry => entry[1].includes('\n'))]; }), { rows:4, cls:'mono', spellcheck:false, placeholder:'model: small\ninstruction: Answer briefly' }));
       if (m.type === 'class') out.push(pick('Type', n.annotation || '', [['', 'Class'], ['interface', 'Interface'], ['abstract', 'Abstract'], ['enumeration', 'Enum'], ['service', 'Service']], value => edit((node, model) => { node.annotation = value; declared(model, s.id); })));
       if (m.type === 'class' || m.type === 'er') out.push(textField(m.type === 'class' ? 'Members, one per line' : 'Attributes, one per line (type name PK)', (n.members || []).join('\n'), value => edit((node, model) => { node.members = value.split('\n').map(line => line.trim()).filter(Boolean); declared(model, s.id); }), { rows:6, cls:'mono', spellcheck:false }));
       out.push(actions(labelledButton('plus', 'Add next', () => addNext(s.id, true), { title:'Add a connected box (Tab)' }), labelledButton('copy', 'Duplicate', duplicate), removeButton())); return out;
@@ -630,14 +675,14 @@
     edge(m, s) {
       const e = m.edges()[s.index], edit = change => commit(model => { change(model.edges()[s.index]); }), title = h('p', {}, `${nameOf(e.from)} → ${nameOf(e.to)}`);
       const out = [title, textField('Label', e.label, value => setText(s, value))];
-      if (m.type === 'flowchart') out.push(pick('Line', e.arrow, FLOW_ARROWS, value => edit(edge => { edge.arrow = value; })));
+      if (isFlow(m.type)) out.push(pick('Line', e.arrow, m.type === 'agentflow' ? AGENT_ARROWS : FLOW_ARROWS, value => edit(edge => { edge.arrow = value; })));
       if (m.type === 'class') { out.push(pick('Relation', [e.left, e.line, e.right].join(' '), RELATIONS.map(r => [r.slice(0, 3).join(' '), r[3]]), value => edit(edge => { [edge.left, edge.line, edge.right] = value.split(' '); })), textField(`Count at ${e.from}`, e.fromCount || '', value => edit(edge => { edge.fromCount = value.replace(/"/g, '').trim(); }), { placeholder:'1, 0..1, *' }), textField(`Count at ${e.to}`, e.toCount || '', value => edit(edge => { edge.toCount = value.replace(/"/g, '').trim(); }), { placeholder:'1, 0..1, *' })); }
       if (m.type === 'er') out.push(pick(`${e.from} side`, e.left, CARDINALITY.map(c => [c[0], c[2]]), value => edit(edge => { edge.left = value; })), pick(`${e.to} side`, e.right, CARDINALITY.map(c => [c[1], c[2]]), value => edit(edge => { edge.right = value; })), pick('Line', e.line, [['--', 'Solid (identifying)'], ['..', 'Dashed (non-identifying)']], value => edit(edge => { edge.line = value; })));
       const pseudo = [e.from, e.to].some(id => m.nodes.get(id)?.pseudo);
       out.push(actions(!pseudo && labelledButton('swap', 'Reverse', () => edit(edge => { [edge.from, edge.to] = [edge.to, edge.from]; if (m.type === 'er') { const flip = { '||':'||', '|o':'o|', '}|':'|{', '}o':'o{' }, back = Object.fromEntries(Object.entries(flip).map(([a, b]) => [b, a])); [edge.left, edge.right] = [back[edge.right], flip[edge.left]]; } if (m.type === 'class') [edge.fromCount, edge.toCount] = [edge.toCount, edge.fromCount]; })), removeButton()));
       return out;
     },
-    group:(m, s) => [textField('Title', m.group(s.id).label.trim(), value => setText(s, value)), actions(removeButton('Remove group, keep contents'))],
+    group:(m, s) => [textField('Title', m.group(s.id).label.trim(), value => setText(s, value)), actions(m.type === 'swimlane' ? removeButton('Delete lane, keep its steps') : removeButton(m.type === 'agentflow' ? 'Remove flow, keep contents' : 'Remove group, keep contents'))],
     person(m, s) {
       const p = m.participants().find(a => a.id === s.id);
       return [textField('Name', p.label, value => setText(s, value)), pick('Drawn as', p.kind, [['participant', 'Box'], ['actor', 'Person']], value => commit(model => { model.setParticipant(s.id, { kind:value }); })), actions(removeButton('Delete with its messages'))];
@@ -652,6 +697,11 @@
       const c = m.captions()[s.index]; return [textField(c.t === 'section' ? 'Branch condition' : 'Condition', c.text, value => setText(s, value)), c.t === 'block' && pick('Frame', c.kind, [['loop', 'Loop'], ['alt', 'If / else'], ['opt', 'Optional'], ['par', 'Parallel'], ['break', 'Break'], ['critical', 'Critical']], value => commit(model => { model.captions()[s.index].kind = value; })), actions(removeButton(c.t === 'section' ? 'Remove branch line' : 'Remove frame, keep contents'))];
     }
   };
+  function colours(m, id) { const css = m.styleOf(id); return choices('Colour', COLOURS.map(([label, value]) => { const fill = value.match(/fill:([^,]+)/)?.[1], stroke = value.match(/stroke:([^,]+)/)?.[1]; const b = h('button', { type:'button', class:'studio-swatch', title:label, 'aria-label':label, 'aria-pressed':String(css === value), onclick:() => commit(model => { model.setStyle(id, value); }) }); if (fill) { b.style.background = fill; b.style.borderColor = stroke; } return b; })); }
+  /* Plain values stay plain. Anything that could be read as more than text is put in quotes. */
+  function detailsFrom(text) {
+    return text.split('\n').filter(line => line.trim()).map(line => { const m = line.trim().match(/^([\w-]+)\s*:\s*(.+)$/); if (!m) throw new Error(`Write details as “name: value”, not “${line.trim()}”`); if (m[1] === 'shape' || m[1] === 'label') throw new Error(`Change the ${m[1] === 'shape' ? 'shape' : 'text'} with the controls above`); return [m[1], /^(?:[\w.-]+(?: [\w.-]+)*|\[[^\]"{}]*\])$/.test(m[2]) ? m[2] : `"${m[2].replace(/"/g, "'")}"`]; });
+  }
   function declared(model, id) { if (!model.st.some(s => s.t === 'node' && s.id === id)) model.insert({ t:'node', id }, null); }
 
   /* ---------- Export ---------- */
@@ -673,5 +723,8 @@
     } catch (error) { console.error('Diagram export:', error); toast('Could not export this diagram.'); }
   }
 
-  root.DiagramStudio = Object.freeze({ open, mount, unmount, expand, configure:options => { saveBlob = options.saveBlob; }, get isOpen() { return !!S && !S.live; } });
+  /* Adds a diagram type from diagram-kinds.js. It gets the tools below, and returns what its palette, canvas and panel need. */
+  function register(type, make) { KINDS[type] = make({ h, commit, toast, ruler, tracePath, inside, clamp, nodeAt, groupAt, edgeAt, beginEdit, setText, nameOf, colours, pick, choices, textField, actions, labelledButton, iconButton, removeButton, duplicate, select, boundsOf, get model() { return S.model; }, get geo() { return S.geo; }, get svg() { return S.svg; }, get selection() { return S.selection; }, get zoom() { return S.zoom; } }); }
+
+  root.DiagramStudio = Object.freeze({ register, open, mount, unmount, expand, configure:options => { saveBlob = options.saveBlob; }, get isOpen() { return !!S && !S.live; } });
 })(globalThis);

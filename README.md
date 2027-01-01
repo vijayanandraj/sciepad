@@ -14,7 +14,7 @@ SciePad is for papers, lab reports, exam papers, and technical documents: anythi
 | **Physics** | Buttons for equations, units, and constants, with shorthand for vectors, derivatives, and quantum notation |
 | **Reactions and units** | A chemistry palette, or mhchem commands |
 | **Tables** | A small spreadsheet that takes a paste from Excel or Google Sheets |
-| **Diagrams** | A drag-and-drop studio for flowcharts, sequences, states, classes, and data models |
+| **Diagrams** | A drag-and-drop studio for eleven kinds of diagram, from flowcharts and swimlanes to mind maps, user journeys, and architecture |
 | **Exam papers** | Marks with a running total, working space, page breaks, and (a), (i) numbering |
 
 Export to **PDF**, or to **Word** with equations that can still be edited there. Bring in a **Word document**, a **PDF**, or a **web page**, change it, and export it again. Everything but fetching web pages works offline. There are no accounts, and your documents are never uploaded.
@@ -144,7 +144,19 @@ Choose one under **Insert > Diagrams**, or click a diagram on the page. The canv
 
 ![Editing a sequence diagram: a message is drawn between two lifelines, wrapped in an if / else, and the participants are reordered](docs/images/studio-sequence.gif)
 
-Flowchart, sequence, state, class, and entity relationship diagrams can be edited visually. Other types, and diagrams using syntax the studio cannot follow, open with live code editing instead, so nothing in them is lost. Diagrams can be saved as SVG or PNG.
+These kinds can be edited visually:
+
+| Kind | What dragging does |
+| --- | --- |
+| Flowchart, state, class, entity relationship, sequence | As above |
+| Swimlanes | Steps move between lanes, and lanes are reordered by their names |
+| Mind map | An idea dropped on another goes under it, with its whole branch |
+| User journey | Faces go up and down to say how a step feels; steps, sections, and people are dragged into place |
+| Block diagram | Blocks fill a grid, go into empty spaces, and move in and out of groups |
+| Architecture | A service dropped beside another is connected on that side |
+| Agent flow | Tasks, tools, decisions, and connectors, with details such as a model or instructions |
+
+Other types, and diagrams using syntax the studio cannot follow, open with live code editing instead, so nothing in them is lost. Diagrams can be saved as SVG or PNG.
 
 | On the page | Class diagrams, using the whole window | Dark mode |
 | --- | --- | --- |
@@ -206,7 +218,8 @@ Then open `index.html`, or run `npm run serve`, which importing PDFs and web pag
 | `assets/chemfig.js` | The structure renderer |
 | `assets/structure-model.js`, `structure-editor.js` | Drawing molecules, and converting them to and from chemfig |
 | `assets/tables.js`, `table-editor.js` | Tables |
-| `assets/diagram-models.js`, `diagram-studio.js` | Diagrams |
+| `assets/diagram-models.js`, `diagram-studio.js` | Diagrams: reading and writing Mermaid, and the canvas |
+| `assets/diagram-models-more.js`, `diagram-kinds.js` | The same for mind maps, user journeys, block diagrams, and architecture |
 | `assets/templates.js` | The welcome page, document templates, and starter diagrams |
 | `assets/docx-export.js` | Word export |
 | `assets/importer.js` | Importing: the windows, fetching, and fitting pictures into storage |

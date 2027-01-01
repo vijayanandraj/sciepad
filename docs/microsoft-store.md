@@ -81,7 +81,7 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 >
 > TABLES: Edit them like a small spreadsheet, and paste cells from Excel or Google Sheets.
 >
-> DIAGRAMS: Drag shapes to make flowcharts, sequence, state, class, and entity relationship diagrams.
+> DIAGRAMS: Drag shapes to make flowcharts, swimlanes, mind maps, user journeys, block and architecture diagrams, and agent flows, as well as sequence, state, class, and entity relationship diagrams.
 >
 > EXAM PAPERS: Marks add themselves up, questions number themselves, and working space can be dragged to size.
 >
@@ -98,7 +98,7 @@ The questionnaire is a declaration by the publisher. The facts it asks about: Sc
 - Write on the finished page, with tools beside it
 - Formulas, physics equations, and chemical reactions from buttons
 - Drag-and-drop structure editor for molecules
-- Visual editor for flowcharts and four other kinds of diagram
+- Visual editor for eleven kinds of diagram, from flowcharts to mind maps and swimlanes
 - Tables that take a paste from Excel or Google Sheets
 - Exam papers with marks that add themselves up
 - Import of Word documents, PDFs, and web pages, with formulas you can edit
