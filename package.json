@@ -5,6 +5,7 @@
   "description": "SciePad: a private, local-first editor for scientific and technical writing.",
   "scripts": {
     "build": "node scripts/copy-vendor.mjs",
+    "serve": "node scripts/serve.mjs",
     "build:site": "npm run build && node scripts/build-site.mjs",
     "build:desktop": "node scripts/build-desktop.mjs",
     "test": "node --test tests/*.test.mjs",
@@ -14,13 +15,16 @@
     "app:store": "tauri build --no-bundle && node scripts/build-store.mjs"
   },
   "dependencies": {
+    "@mozilla/readability": "0.6.0",
     "docx": "9.5.1",
     "dompurify": "3.3.1",
     "katex": "0.19.1",
     "marked": "17.0.1",
-    "mermaid": "11.12.0"
+    "mermaid": "11.12.0",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.1"
+    "@tauri-apps/cli": "^2.13.1",
+    "jsdom": "31.3.0"
   }
 }

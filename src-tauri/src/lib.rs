@@ -9,6 +9,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
     sync::Mutex,
+    time::Duration,
 };
 
 use serde::Serialize;
@@ -18,6 +19,7 @@ use tauri_plugin_opener::OpenerExt;
 
 const MARKDOWN: &[&str] = &["md", "markdown", "txt"];
 const REMEMBERED_FILES: usize = 200;
+const LARGEST_PAGE: usize = 25 * 1024 * 1024;
 
 type CommandResult<T> = Result<T, String>;
 
@@ -273,6 +275,50 @@ async fn take_opened_files(files: State<'_, Files>) -> CommandResult<OpenedFiles
     Ok(opened)
 }
 
+/// Puts a description in front of a page: its length in four bytes, the description as JSON, then the page.
+fn with_description(about: &serde_json::Value, page: &[u8]) -> Vec<u8> {
+    let about = about.to_string().into_bytes();
+    let mut out = Vec::with_capacity(4 + about.len() + page.len());
+    out.extend_from_slice(&(about.len() as u32).to_le_bytes());
+    out.extend_from_slice(&about);
+    out.extend_from_slice(page);
+    out
+}
+
+/// Fetches a web page, or a picture on one, that the user asked to import. A page in the window cannot do this itself,
+/// because browsers do not let one website read another. Nothing is sent along but the address.
+#[tauri::command]
+async fn fetch_page(url: String) -> CommandResult<ipc::Response> {
+    let address = tauri::Url::parse(&url).map_err(|_| "That is not a web address.".to_string())?;
+    if !matches!(address.scheme(), "http" | "https") {
+        return Err("That is not a web address.".into());
+    }
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .user_agent(concat!("SciePad/", env!("CARGO_PKG_VERSION"), " (+https://sciepad.com)"))
+        .build()
+        .map_err(|error| error.to_string())?;
+    let mut answer = client.get(address).send().await.map_err(|error| {
+        if error.is_timeout() { "That website took too long to answer." } else { "That website could not be reached." }.to_string()
+    })?;
+    match answer.status().as_u16() {
+        200..=299 => {}
+        404 => return Err("There is no page at that address.".into()),
+        401 | 402 | 403 | 429 | 451 => return Err("That website does not let SciePad read the page.".into()),
+        other => return Err(format!("That website answered with an error ({other}).")),
+    }
+    let kind = answer.headers().get("content-type").and_then(|value| value.to_str().ok()).unwrap_or_default().to_owned();
+    let about = serde_json::json!({ "type": kind, "address": answer.url().as_str() });
+    let mut page = Vec::new();
+    while let Some(part) = answer.chunk().await.map_err(|_| "The page stopped arriving.".to_string())? {
+        page.extend_from_slice(&part);
+        if page.len() > LARGEST_PAGE {
+            return Err("That page is too large to import.".into());
+        }
+    }
+    Ok(ipc::Response::new(with_description(&about, &page)))
+}
+
 fn is_web_link(url: &str) -> bool {
     tauri::Url::parse(url).is_ok_and(|url| matches!(url.scheme(), "http" | "https" | "mailto"))
 }
@@ -342,6 +388,7 @@ pub fn run() {
             save_file,
             export_file,
             take_opened_files,
+            fetch_page,
             open_external
         ])
         .setup(|app| {
@@ -398,6 +445,14 @@ mod tests {
         assert!(permitted(&files, r"C:\notes\a.md").is_ok());
         assert!(permitted(&files, r"C:\notes\..\notes\b.md").is_err());
         assert!(permitted(&files, r"C:\Windows\win.ini").is_err());
+    }
+
+    #[test]
+    fn a_page_is_sent_with_its_description_in_front() {
+        let sent = with_description(&serde_json::json!({ "type": "text/html" }), b"<p>");
+        let length = u32::from_le_bytes(sent[..4].try_into().unwrap()) as usize;
+        assert_eq!(&sent[4..4 + length], br#"{"type":"text/html"}"#);
+        assert_eq!(&sent[4 + length..], b"<p>");
     }
 
     #[test]

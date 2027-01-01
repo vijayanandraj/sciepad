@@ -84,3 +84,9 @@ test('spaces typed before ending bold move outside it, and an empty pair goes aw
 test('bold is only ended where it closes', () => {
   for (const [mark, text] of [['**', 'one | two'], ['**', 'one |**two**'], ['**', '**tw|o**'], ['*', '**two|**'], ['**', '*two|*'], ['**', '**a**|'], ['**', 'a \\** b|**c**'], ['*', '2 * 3 |*x*']]) assert.equal(leave(text, mark), null, text);
 });
+
+test('a picture that stands alone is told from one inside a sentence', () => {
+  const { pictureIn } = globalThis.MarkdownBlocks;
+  for (const [source, address] of [['![A](a.png)', 'a.png'], ['![](<my file.png>)', 'my file.png'], ['![A](https://a.b/c.png "Title")', 'https://a.b/c.png'], ['<img src="a.png" width="40">', 'a.png'], ['<p><img alt="a > b" src="data:image/png;base64,AAAA"></p>', 'data:image/png;base64,AAAA'], [' ![A](a.png)\n', 'a.png']]) assert.equal(pictureIn(source), address, source);
+  for (const source of ['See ![A](a.png)', '![A](a.png) ![B](b.png)', '[![A](a.png)](https://a.b)', '<p>Text <img src="a.png"></p>', 'text', '<img alt="no address">', '']) assert.equal(pictureIn(source), null, source);
+});

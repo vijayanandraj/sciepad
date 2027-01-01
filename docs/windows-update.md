@@ -23,7 +23,14 @@ Saving a Markdown file and exporting to Word were tried as well.
 
 ## Waiting for the next version
 
-Nothing yet. Noticed while testing 3.2.0, and not changed:
+| # | Change | What Windows users get | Before releasing |
+| --- | --- | --- | --- |
+| 1 | **Import Word, PDF, and web pages** | Two entries under File, two under Documents, and dropping a .docx or .pdf on the page. Formulas and reactions come in editable, and exam papers as numbered questions with marks. Web pages are fetched by a new command in `src-tauri/src/lib.rs`, without the relay the website uses | The app grows by about 6 MB for the PDF reader. Mention in the Store listing that it can now ask websites for pages |
+| 2 | **Redraw a picture** | Clicking a picture offers to draw it again as a molecule, reaction, or formula, with the picture kept in view | Nothing |
+
+Both were tried in a trial build on 1 January 2027: Word, PDF, and web imports, and redrawing by drag and drop. Saving the exported file through the Windows dialog was not part of that.
+
+Noticed while testing 3.2.0, and not changed:
 
 - The first time someone saves a file, the Save window can open in `C:\Windows\System32`. It should start in Documents.
 

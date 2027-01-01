@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
   const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+  /* The address of a picture that is all there is in a piece of source, written as Markdown or as HTML. */
+  const PICTURE = /^(?:<p>\s*)?(?:!\[[^\]]*\]\(\s*(?:<([^>]*)>|([^)\s]+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)|<img\b(?:"[^"]*"|'[^']*'|[^'">])*>)(?:\s*<\/p>)?$/i;
+  function pictureIn(text) { const found = PICTURE.exec(text.trim()); return found && (found[1] ?? found[2] ?? /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(text)?.slice(1).find(Boolean) ?? null); }
   const OBJECTS = new Set(['math', 'table', 'diagram', 'space', 'break']);
   const optionsFor = marked => ({ ...marked.defaults, gfm:true, breaks:true });
 
@@ -167,5 +170,5 @@
     if (!isOpen(text, at, mark)) return null;
     return { text:inside + mark + gap + rest, at:at + mark.length };
   }
-  root.MarkdownBlocks = Object.freeze({ read, html, leaves, isObject:unit => OBJECTS.has(unit?.kind), toSource, sourceOffset, textOffset, offsetFor, fold, outline, marksIn, setMarks, shiftQuestions, leaveMark });
+  root.MarkdownBlocks = Object.freeze({ read, html, leaves, isObject:unit => OBJECTS.has(unit?.kind), pictureIn, toSource, sourceOffset, textOffset, offsetFor, fold, outline, marksIn, setMarks, shiftQuestions, leaveMark });
 })(globalThis);

@@ -143,7 +143,7 @@
         else if (node.classList.contains('marks')) out.push(new D.TextRun({ children:[new D.PositionalTab({ alignment:D.PositionalTabAlignment.RIGHT, relativeTo:D.PositionalTabRelativeTo.MARGIN, leader:D.PositionalTabLeader.NONE }), node.textContent.replace(/ /g, '\u00a0')], ...style, bold:true }));
         else if (name === 'br') out.push(new D.TextRun({ break:1 }));
         else if (name === 'input') out.push(new D.TextRun({ text:node.checked ? '☑ ' : '☐ ', font:'Segoe UI Symbol' }));
-        else if (name === 'img') { try { const width = Math.min(600, node.naturalWidth || 600); out.push(await imageRun(node.src, width, Math.round(width * ((node.naturalHeight || 360) / (node.naturalWidth || 600))))); } catch (_) { out.push(new D.TextRun({ text:node.alt || 'Image', ...style })); } }
+        else if (name === 'img') { try { const width = Math.min(600, Number(node.getAttribute('width')) || node.naturalWidth || 600); out.push(await imageRun(node.src, width, Math.round(width * ((node.naturalHeight || 360) / (node.naturalWidth || 600))))); } catch (_) { out.push(new D.TextRun({ text:node.alt || 'Image', ...style })); } }
         else if (name === 'a' && /^(https?|mailto):/.test(node.href)) out.push(new D.ExternalHyperlink({ link:node.href, children:await inline(node.childNodes, { ...style, color:'1D4ED8', underline:{} }) }));
         else {
           const extra = { strong:{ bold:true }, b:{ bold:true }, th:{ bold:true }, em:{ italics:true }, i:{ italics:true }, del:{ strike:true }, s:{ strike:true }, u:{ underline:{} }, ins:{ underline:{} }, sup:{ superScript:true }, sub:{ subScript:true }, code:{ font:'Courier New' }, kbd:{ font:'Courier New' } }[name];
